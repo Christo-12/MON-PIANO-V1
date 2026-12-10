@@ -26,7 +26,7 @@ nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
 #in{position:relative;display:flex;height:100%;width:max-content}
 .k{touch-action:pan-x}.w{width:44px;flex:none;background:#f1ede4;border:1px solid #444;border-radius:0 0 7px 7px;position:relative}
 .b{position:absolute;top:0;width:28px;height:62%;background:#161616;border-radius:0 0 5px 5px;z-index:2}
-.b.pent{background:#2e6b4f}.k.on{background:var(--ac)}.w.pent{box-shadow:inset 0 -12px 0 var(--ok)}.w.on.pent{box-shadow:inset 0 -12px 0 #b8801a}
+.k.nx{box-shadow:inset 0 0 0 5px #4aa3ff!important}.b.pent{background:#2e6b4f}.k.on{background:var(--ac)}.w.pent{box-shadow:inset 0 -12px 0 var(--ok)}.w.on.pent{box-shadow:inset 0 -12px 0 #b8801a}
 .k span{display:none;position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.68rem;color:#222;pointer-events:none}.b span{color:#eee;bottom:4px}.nm .k span{display:block}
 .op{display:block;padding:8px 4px}fieldset{border:1px solid var(--ln)}legend{font-weight:600;padding:0 6px}
 .ls{display:flex;justify-content:space-between;width:100%;text-align:left;padding:14px}.ls span{color:var(--mu);font-weight:400}
@@ -65,6 +65,7 @@ progress{width:100%;height:12px;accent-color:var(--ac)}.big{font:700 1.8rem Geor
 <p class="mu" id="cur" aria-live="polite">Aucune note jouée</p>
 <p class="mu">Glisse le clavier pour changer d’octave. Sur ordinateur, les touches A à K et W, E, T, Y, U jouent aussi.</p>
 
+<h3>Exercices guidés</h3><div class="card"><div class="row"><select id="mel" aria-label="Exercice"></select><button id="sg">Démarrer</button><button class="g" id="sl">Écouter</button></div><p id="gm" role="status">Choisis un exercice : la touche à jouer s’allume en bleu.</p></div>
 <h3>Accords</h3><div class="row" id="chs"></div><p class="big" id="chn"></p>
 
 <h3>Boucle d’improvisation</h3>
@@ -137,10 +138,10 @@ function buildKb(){
   if(bl)k.style.left=(w*44-14)+'px';else w++;
   el.appendChild(k);
  }
- $('#kb').scrollLeft=(4-o0)*308;
+ $('#kb').scrollLeft=(4-o0)*308;nxt();
 }
 function notes(){$('#cur').textContent=Object.values(held).map(h=>nm(+h.k.dataset.m)).join(', ')||'Aucune note jouée'}
-function press(id,k){if(held[id]||!k)return;held[id]={k,r:note(+k.dataset.m)};k.classList.add('on');notes()}
+function press(id,k){if(held[id]||!k)return;held[id]={k,r:note(+k.dataset.m)};k.classList.add('on');notes();guide(+k.dataset.m)}
 function rel(id){const h=held[id];if(!h)return;h.k.classList.remove('on');h.r();delete held[id];notes()}
 $('#in').addEventListener('pointerdown',e=>press(e.pointerId,e.target.closest('.k')));
 $('#in').addEventListener('pointerout',e=>{if(e.pointerType==='mouse')rel(e.pointerId)});
@@ -154,6 +155,22 @@ $('#su').onchange=e=>S.sus=e.target.checked;
 const CH=[[0,'M'],[5,'M'],[7,'M'],[9,'m'],[2,'m'],[4,'m'],[7,'7']],TY={M:' majeur',m:' mineur','7':' 7'};
 function buildCh(){const el=$('#chs');el.innerHTML='';CH.forEach(c=>{const r=(K()+c[0])%12,b=document.createElement('button');b.className='g';b.textContent=NF[r]+TY[c[1]];b.onclick=()=>{const ns=chord(60+r,c[1]);ns.forEach(m=>note(m,1.4));$('#chn').textContent=ns.map(m=>NF[m%12]).join(' – ')};el.appendChild(b)})}
 $('#key').onchange=()=>{buildKb();buildCh();if(lp){loop();loop()}};buildCh();
+/* ---------- exercices guidés ---------- */
+const MEL={notes:{t:'Trouver 10 notes au hasard'},doigts:{t:'Cinq doigts : Do à Sol',s:[60,62,64,65,67,65,64,62,60]},gamme:{t:'Gamme de Do',s:[60,62,64,65,67,69,71,72]},ode:{t:'Ode à la joie',s:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]},clair:{t:'Au clair de la lune',s:[60,60,60,62,64,62,60,64,62,62,60]},jacques:{t:'Frère Jacques',s:[60,62,64,60,60,62,64,60,64,65,67,64,65,67]},penta:{t:'Motif pentatonique',s:[60,64,62,67,64,69,67,64,62,60]}};
+const G={s:[],i:0,err:0,h:1,id:''};
+Object.entries(MEL).forEach(([k,v])=>$('#mel').add(new Option(v.t,k)));
+function nxt(){$$('#in .nx').forEach(x=>x.classList.remove('nx'));if(G.h&&G.i<G.s.length){const k=$('#in').querySelector(`[data-m="${G.s[G.i]}"]`);if(k)k.classList.add('nx')}}
+function gmsg(){$('#gm').textContent=G.h?`Note ${G.i+1} sur ${G.s.length} : joue la touche en bleu.`:`Trouve la note ${N[G.s[G.i]%12]} (${G.i+1} sur ${G.s.length}).`}
+function startG(){const id=$('#mel').value,M=MEL[id];G.id=id;G.s=M.s?M.s.slice():Array.from({length:10},()=>60+rnd([0,2,4,5,7,9,11]));G.i=0;G.err=0;G.h=!!M.s;nxt();gmsg();$('#kb').scrollIntoView({block:'center'})}
+function guide(m){
+ if(!G.s.length)return;
+ if(m%12===G.s[G.i]%12){G.i++;
+  if(G.i>=G.s.length){const e=G.err;G.s=[];nxt();P.mel=P.mel||{};P.mel[G.id]=Math.min(P.mel[G.id]??99,e);P.ex++;P.last=Math.max(0,100-e*10);save();$('#gm').textContent=`Terminé avec ${e} erreur${e>1?'s':''}. ${e?'Recommence pour t’améliorer.':'Sans faute !'}`;return}
+  nxt();gmsg()}
+ else{G.err++;$('#gm').textContent='Raté, essaie encore.'}
+}
+$('#sg').onclick=startG;$('#sl').onclick=()=>{const M=MEL[$('#mel').value];if(M.s)demo(M.s.map(x=>[x]),450)};
+$('#mel').onchange=()=>{G.s=[];nxt();$('#gm').textContent='Appuie sur Démarrer.'};
 /* ---------- métronome et boucle ---------- */
 const mt={on:false,beat:0,next:0,id:0};
 function tick(){const a=ctx();while(mt.next<a.currentTime+.15){const acc=mt.beat%+$('#sig').value===0,t=mt.next,o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.06);setTimeout(()=>{$('#dot').classList.add('t');setTimeout(()=>$('#dot').classList.remove('t'),80)},Math.max(0,(t-a.currentTime)*1000));mt.beat++;mt.next+=60/$('#bpm').value}}
@@ -165,15 +182,21 @@ function loop(){if(lp){clearInterval(lp);lp=null;$('#lp').textContent='Lancer la
 $('#lp').onclick=loop;
 $('#bpm').oninput=()=>{$('#bv').textContent=$('#bpm').value;if(lp){loop();loop()}};
 /* ---------- leçons ---------- */
-const DEMO={gamme:[60,62,64,65,67,69,71,72].map(x=>[x]),accords:[[60,64,67],[65,69,72],[67,71,74]],mm:[[60,64,67],[60,63,67]],penta:[60,62,64,67,69,72].map(x=>[x]),grille:[[48,52,55],[57,60,64],[53,57,60],[55,59,62]]};
+const DEMO={gamme:[60,62,64,65,67,69,71,72].map(x=>[x]),accords:[[60,64,67],[65,69,72],[67,71,74]],mm:[[60,64,67],[60,63,67]],penta:[60,62,64,67,69,72].map(x=>[x]),grille:[[48,52,55],[57,60,64],[53,57,60],[55,59,62]],doigts:[60,62,64,65,67].map(x=>[x]),ode:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62].map(x=>[x]),accomp:[[48,60,64,67],[53,65,69,72],[55,67,71,74],[48,60,64,67]],renv:[[60,64,67],[64,67,72],[67,72,76]],rythme:[[60],[60],[],[60]],compo:[[48,60,64,67],[64],[67],[72],[57,69,72,76],[67],[65],[64]]};
 const LV=['Niveau 1 : repères','Niveau 2 : accords','Niveau 3 : créer'];
 const L=[
-{lv:0,t:'Le clavier est une carte',d:'gamme',b:'Les touches noires vont par groupes de 2 puis de 3. La touche blanche juste à gauche d’un groupe de 2 touches noires est toujours un <b>Do</b>. Ensuite les notes se suivent : Do, Ré, Mi, Fa, Sol, La, Si, puis le Do revient.',q:[['Où trouve-t-on la note Do ?',['À gauche du groupe de 2 touches noires','À droite du groupe de 3 touches noires','Entre les deux groupes'],0],['Combien de touches noires y a-t-il dans le premier groupe ?',['2','3','5'],0],['Quelle note revient après Si ?',['Do','Fa','La'],0]]},
-{lv:0,t:'Les demi-tons',d:'gamme',b:'Entre deux touches voisines, blanches ou noires, il y a un <b>demi-ton</b>. Une octave compte 12 demi-tons. Il n’y a pas de touche noire entre Mi et Fa, ni entre Si et Do : ces notes sont déjà à un demi-ton l’une de l’autre.',q:[['Combien de demi-tons dans une octave ?',['12','7','8'],0],['Entre quelles notes n’y a-t-il pas de touche noire ?',['Mi et Fa','Do et Ré','Sol et La'],0]]},
-{lv:1,t:'Les accords Do, Fa, Sol',d:'accords',p:1,mc:[[0,'M'],[5,'M'],[7,'M']],b:'Un accord joue 3 notes ensemble. En Do, les trois accords de base sont <b>Do</b> (Do Mi Sol), <b>Fa</b> (Fa La Do) et <b>Sol</b> (Sol Si Ré). Avec eux, tu accompagnes des centaines de chansons. Retiens leur forme sur le clavier plutôt que les noms des notes.',q:[['Quelles notes forment l’accord de Do ?',['Do Mi Sol','Do Ré Mi','Do Fa Sol'],0],['Quels sont les 3 accords de base en Do ?',['Do, Fa, Sol','Do, Ré, Mi','Do, La, Si'],0]]},
-{lv:1,t:'Majeur et mineur',d:'mm',p:1,mc:[[0,'M'],[0,'m']],b:'L’accord majeur sonne joyeux : Do Mi Sol. Si tu baisses la note du milieu d’un demi-ton, il devient mineur et plus triste : Do Mi♭ Sol. La mineur (La Do Mi) est l’accord le plus utile après les trois de base.',q:[['Quelle note change entre majeur et mineur ?',['La note du milieu','La première','La dernière'],0],['Quel accord sonne plus triste ?',['Mineur','Majeur','Aucun des deux'],0]]},
-{lv:2,t:'La gamme pentatonique',d:'penta',b:'<b>Do Ré Mi Sol La</b> : cinq notes qui sonnent bien sur n’importe quel accord de Do. Joue-les dans le désordre, répète une idée, laisse des silences. Active « Gamme pentatonique » dans l’onglet Clavier pour voir ces touches en vert.',q:[['Quelles notes forment la pentatonique de Do ?',['Do Ré Mi Sol La','Do Mi Fa Sol Si','Do Ré Fa La Si'],0],['Pourquoi est-elle idéale pour improviser ?',['Il est presque impossible de sonner faux','Elle est très rapide','Elle utilise seulement les touches noires'],0]]},
-{lv:2,t:'Improviser sur une grille',d:'grille',p:1,mc:[[0,'M'],[9,'m'],[5,'M'],[7,'M']],b:'Lance la boucle Do, La mineur, Fa, Sol dans l’onglet Clavier. Une main joue l’accord, l’autre invente avec la pentatonique. Commence avec 2 ou 3 notes seulement, puis ose plus.',q:[['Combien d’accords y a-t-il dans la boucle ?',['4','2','7'],0],['Que joue la main libre ?',['Des notes de la pentatonique','N’importe quelle touche noire','Rien'],0]]}
+{lv:0,t:'Le clavier est une carte',d:'gamme',pt:'Sur ton piano, trouve tous les Do en cherchant les groupes de 2 touches noires. Joue-les un par un, du plus grave au plus aigu.',b:'Les touches noires vont par groupes de 2 puis de 3. La touche blanche juste à gauche d’un groupe de 2 touches noires est toujours un <b>Do</b>. Ensuite les notes se suivent : Do, Ré, Mi, Fa, Sol, La, Si, puis le Do revient.',q:[['Où trouve-t-on la note Do ?',['À gauche du groupe de 2 touches noires','À droite du groupe de 3 touches noires','Entre les deux groupes'],0],['Combien de touches noires y a-t-il dans le premier groupe ?',['2','3','5'],0],['Quelle note revient après Si ?',['Do','Fa','La'],0]]},
+{lv:0,t:'Les demi-tons',d:'gamme',pt:'Joue Mi puis Fa, puis Si puis Do, puis Do puis Ré. Écoute : les deux premières paires sont plus serrées.',b:'Entre deux touches voisines, blanches ou noires, il y a un <b>demi-ton</b>. Une octave compte 12 demi-tons. Il n’y a pas de touche noire entre Mi et Fa, ni entre Si et Do : ces notes sont déjà à un demi-ton l’une de l’autre.',q:[['Combien de demi-tons dans une octave ?',['12','7','8'],0],['Entre quelles notes n’y a-t-il pas de touche noire ?',['Mi et Fa','Do et Ré','Sol et La'],0]]},
+{lv:0,t:'Placer ses mains',d:'doigts',p:1,g:'doigts',pt:'Pouce droit sur Do, un doigt par touche : 1 Do, 2 Ré, 3 Mi, 4 Fa, 5 Sol. Monte puis descends 5 fois, lentement, sans regarder tes doigts.',b:'Assieds-toi droit, poignet à la hauteur des touches, doigts arrondis comme si tu tenais une balle. Les doigts sont numérotés de 1 (pouce) à 5 (auriculaire). Pose le pouce droit sur Do : tes cinq doigts couvrent Do Ré Mi Fa Sol. Joue sans crisper l’épaule.',q:[['Quel doigt porte le numéro 1 ?',['Le pouce','L’index','L’auriculaire'],0],['Où pose-t-on le pouce droit au départ ?',['Sur Do','Sur Sol','Sur Si'],0],['Comment doivent être les doigts ?',['Arrondis','Tendus à plat','Relevés en l’air'],0]]},
+{lv:0,t:'Ta première mélodie',d:'ode',p:1,g:'ode',pt:'Joue l’Ode à la joie à la main droite : d’abord avec l’exercice guidé, puis de mémoire. Chante-la dans ta tête avant de la jouer. Répète 5 fois sans faute.',b:'Une mélodie se retient par petits morceaux, comme une phrase : Mi Mi Fa Sol, Sol Fa Mi Ré, Do Do Ré Mi, Mi Ré Ré. Écoute l’exemple, chante-le, puis joue-le. Tout reste dans les cinq doigts de la position Do.',q:[['Quelle est la première note de l’Ode à la joie ?',['Mi','Do','Sol'],0],['Comment apprendre une mélodie plus facilement ?',['Par petits morceaux','Tout d’un coup, très vite','En regardant seulement tes doigts'],0]]},
+{lv:1,t:'Les accords Do, Fa, Sol',d:'accords',p:1,mc:[[0,'M'],[5,'M'],[7,'M']],pt:'Main gauche : joue Do, Fa, Sol, Do, trois notes ensemble puis relâche. Cherche la forme de chaque accord, pas les noms. Enchaîne 10 fois sans hésiter.',b:'Un accord joue 3 notes ensemble. En Do, les trois accords de base sont <b>Do</b> (Do Mi Sol), <b>Fa</b> (Fa La Do) et <b>Sol</b> (Sol Si Ré). Avec eux, tu accompagnes des centaines de chansons. Retiens leur forme sur le clavier plutôt que les noms des notes.',q:[['Quelles notes forment l’accord de Do ?',['Do Mi Sol','Do Ré Mi','Do Fa Sol'],0],['Quels sont les 3 accords de base en Do ?',['Do, Fa, Sol','Do, Ré, Mi','Do, La, Si'],0]]},
+{lv:1,t:'Majeur et mineur',d:'mm',p:1,mc:[[0,'M'],[0,'m']],pt:'Joue Do majeur puis Do mineur en ne bougeant que le doigt du milieu. Fais pareil avec Fa et Sol. Écoute la différence.',b:'L’accord majeur sonne joyeux : Do Mi Sol. Si tu baisses la note du milieu d’un demi-ton, il devient mineur et plus triste : Do Mi♭ Sol. La mineur (La Do Mi) est l’accord le plus utile après les trois de base.',q:[['Quelle note change entre majeur et mineur ?',['La note du milieu','La première','La dernière'],0],['Quel accord sonne plus triste ?',['Mineur','Majeur','Aucun des deux'],0]]},
+{lv:1,t:'Accompagner une chanson',d:'accomp',p:1,g:'clair',pt:'Main gauche : un accord par mesure (Do, Fa, Sol, Do), 4 temps chacun, métronome à 70. Main droite : joue ou chante Au clair de la lune par-dessus.',b:'Accompagner, c’est jouer l’accord d’une main et la mélodie de l’autre, ou la chanter. Garde un rythme régulier : compte 1, 2, 3, 4 et change d’accord sur le 1. La régularité compte plus que la vitesse, et le métronome est ton meilleur ami.',q:[['Quand change-t-on d’accord ?',['Sur le premier temps de la mesure','À chaque note','Quand on se trompe'],0],['Qu’est-ce qui compte le plus ?',['La régularité','La vitesse','La force'],0]]},
+{lv:1,t:'Les renversements',d:'renv',p:1,pt:'Joue Do Mi Sol, puis Mi Sol Do, puis Sol Do Mi : même accord, autre ordre. Essaie de passer de Do à Fa en bougeant le moins possible.',b:'Un accord garde son nom même si on change l’ordre de ses notes : ce sont ses renversements. Do Mi Sol, Mi Sol Do et Sol Do Mi sont tous des accords de Do. On choisit la forme la plus proche de la précédente pour éviter de sauter sur le clavier.',q:[['Do Mi Sol, Mi Sol Do et Sol Do Mi sont…',['Le même accord, renversé','Trois accords différents','Des gammes'],0],['À quoi servent les renversements ?',['À bouger moins sur le clavier','À jouer plus fort','À changer de tonalité'],0]]},
+{lv:2,t:'La gamme pentatonique',d:'penta',p:1,g:'penta',pt:'Main droite seule, sans regarder : invente 3 petites phrases de 4 notes avec Do Ré Mi Sol La. Répète chacune deux fois.',b:'<b>Do Ré Mi Sol La</b> : cinq notes qui sonnent bien sur n’importe quel accord de Do. Joue-les dans le désordre, répète une idée, laisse des silences. Active « Gamme pentatonique » dans l’onglet Clavier pour voir ces touches en vert.',q:[['Quelles notes forment la pentatonique de Do ?',['Do Ré Mi Sol La','Do Mi Fa Sol Si','Do Ré Fa La Si'],0],['Pourquoi est-elle idéale pour improviser ?',['Il est presque impossible de sonner faux','Elle est très rapide','Elle utilise seulement les touches noires'],0]]},
+{lv:2,t:'Improviser sur une grille',d:'grille',p:1,mc:[[0,'M'],[9,'m'],[5,'M'],[7,'M']],pt:'Lance la boucle à 70 BPM. Joue 2 notes seulement pendant 4 tours, puis 3 notes, puis ose plus. Laisse des silences.',b:'Lance la boucle Do, La mineur, Fa, Sol dans l’onglet Clavier. Une main joue l’accord, l’autre invente avec la pentatonique. Commence avec 2 ou 3 notes seulement, puis ose plus.',q:[['Combien d’accords y a-t-il dans la boucle ?',['4','2','7'],0],['Que joue la main libre ?',['Des notes de la pentatonique','N’importe quelle touche noire','Rien'],0]]},
+{lv:2,t:'Rythme et silences',d:'rythme',p:1,pt:'Choisis une seule note. Joue 4 noires (1-2-3-4), puis 1-2-silence-4, métronome à 80. Invente un motif de 4 temps et répète-le 8 fois.',b:'Une phrase intéressante contient des notes mais aussi des silences. Un motif court, répété puis légèrement changé, donne l’impression d’une idée. Un silence bien placé sonne plus musical qu’une note de plus. Compte toujours les temps à voix basse.',q:[['Qu’est-ce qui rend une improvisation musicale ?',['Un motif répété puis varié','Jouer le plus de notes possible','Jouer très vite'],0],['À quoi servent les silences ?',['À faire respirer la phrase','À se reposer seulement','À corriger les erreurs'],0]]},
+{lv:2,t:'Composer un petit morceau',d:'compo',p:1,pt:'Note 4 accords de ton choix (Do, Fa, Sol, La mineur) et une mélodie de 8 notes. Joue ton morceau 3 fois sans erreur, puis enregistre-toi.',b:'Un petit morceau, c’est un enchaînement d’accords et une mélodie. Choisis 4 accords, répète-les en boucle, puis invente une mélodie avec la pentatonique. Termine sur l’accord de Do pour avoir une vraie fin. Enregistre-toi et réécoute : tu entendras ce qu’il faut améliorer.',q:[['Sur quel accord finir un morceau en Do ?',['Do','Un accord au hasard','Aucun'],0],['Pourquoi s’enregistrer ?',['Pour s’entendre comme un auditeur','Pour jouer plus fort','Pour gagner du temps'],0]]}
 ];
 let cur=null;
 const un=i=>i===0||P.d[i-1]>=70;
@@ -185,13 +208,13 @@ function renderL(){
  el.innerHTML=h;el.querySelectorAll('.ls').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;renderL();scrollTo(0,0)});
 }
 function lesson(i){
- const l=L[i];let h=`<button class="g" id="back">Retour aux leçons</button><h2>${l.t}</h2><p>${l.b}</p><button id="dm">Écouter l’exemple</button>`;
+ const l=L[i];let h=`<button class="g" id="back">Retour aux leçons</button><h2>${l.t}</h2><p>${l.b}</p><div class="card"><b>À pratiquer</b><br>${l.pt}</div><button id="dm">Écouter l’exemple</button>${l.g?'<button class="g" id="gd">Exercice guidé sur le clavier</button>':''}`;
  if(l.p)h+=`<label class="card" style="display:block"><input type="checkbox" id="pr" ${P.pr[i]?'checked':''}> J’ai pratiqué cette leçon sur mon piano ou mon clavier</label>`;
  if(l.mc)h+='<button class="g" id="mic">Valider avec le micro</button><p id="mm" class="mu" role="status"></p>';h+='<h3>Examen</h3>';
  l.q.forEach((q,k)=>{const ix=q[1].map((_,j)=>j).sort(()=>Math.random()-.5);h+=`<fieldset class="card"><legend>${q[0]}</legend>`+ix.map(j=>`<label class="op"><input type="radio" name="q${k}" value="${j}"> ${q[1][j]}</label>`).join('')+'</fieldset>'});
  h+='<button id="val">Valider l’examen</button><p id="res" role="status"></p>';
  $('#cours').innerHTML=h;
- $('#back').onclick=()=>{cur=null;renderL()};$('#dm').onclick=()=>demo(DEMO[l.d]);
+ $('#back').onclick=()=>{cur=null;renderL()};$('#dm').onclick=()=>demo(DEMO[l.d]);if(l.g)$('#gd').onclick=()=>{show('clavier');$('#mel').value=l.g;startG()};
  const pr=$('#pr');if(pr)pr.onchange=()=>{P.pr[i]=pr.checked;save()};if(l.mc)$('#mic').onclick=()=>micCheck(l.mc,i);
  $('#val').onclick=()=>{
   let ok=0;l.q.forEach((q,k)=>{const c=document.querySelector(`input[name=q${k}]:checked`);if(c&&+c.value===q[2])ok++});
@@ -251,7 +274,7 @@ function renderH(){$('#s1').textContent=nd();$('#s2').textContent=P.last==null?'
 function renderB(){
  $('#b1').textContent=nd();$('#b2').textContent=P.ex;$('#b3').textContent=P.best==null?'—':P.best+' %';
  const lv=(a,b)=>Math.round(L.slice(a,b).filter((l,i)=>P.d[a+i]>=70).length/(b-a)*100),ea=Math.round((['note','sens','accord'].reduce((s,k)=>s+(P.ear[k]||0),0))/3);
- $('#sk').innerHTML=[['Repérage du clavier',lv(0,2)],['Harmonie',lv(2,4)],['Création et improvisation',lv(4,6)],['Oreille musicale',ea]].map(x=>`<label>${x[0]} : ${x[1]} %<progress max="100" value="${x[1]}"></progress></label><br>`).join('');
+ $('#sk').innerHTML=[['Repérage et premières mélodies',lv(0,4)],['Harmonie et accompagnement',lv(4,8)],['Création et improvisation',lv(8,12)],['Oreille musicale',ea]].map(x=>`<label>${x[0]} : ${x[1]} %<progress max="100" value="${x[1]}"></progress></label><br>`).join('');
 }
 $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='mon-piano-progression.json';a.click();$('#bm').textContent='Fichier exporté.'};
 $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(typeof d!=='object'||!d.d)throw 0;P=Object.assign({d:{},pr:{},ex:0,best:null,last:null,days:[],ear:{}},d);save();renderB();$('#bm').textContent='Progression importée.'}catch(x){$('#bm').textContent='Ce fichier n’est pas une sauvegarde Mon Piano valide.'}})};
