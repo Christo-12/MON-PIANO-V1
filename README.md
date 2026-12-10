@@ -39,3 +39,31 @@ Pour tester localement sur ordinateur, lancer un serveur local dans ce dossier, 
 - Analyse locale en temps réel via Web Audio API; aucun enregistrement ni envoi audio.
 - Détection de hauteurs par analyse spectrale et tolérance de justesse.
 - Cette détection expérimentale est sensible au bruit, au timbre et à l'accordage; elle doit être testée avec un piano réel avant d'être utilisée comme unique critère de validation d'un examen.
+
+
+## Version 4 — consolidation
+- Le microphone est désormais une condition de validation de la leçon 5 consacrée aux accords. La note théorique seule ne suffit plus à débloquer la suite.
+- Détection audio sur plusieurs fenêtres successives, avec stabilité minimale des trois notes.
+- Bibliothèque d’accords majeurs et mineurs jouables dans l’application.
+- Métronome réglable de 40 à 200 BPM, avec mesures à 2, 3 ou 4 temps.
+- Correction du sustain : les notes maintenues sont relâchées lorsque le sustain est désactivé.
+- Suivi local des jours de pratique, des validations pratiques et des résultats.
+- Cache PWA versionné pour forcer la mise à jour des ressources.
+
+### Limites de l’analyse audio
+La reconnaissance d’accords par microphone est expérimentale : elle peut échouer selon le bruit, la réverbération, le timbre et l’accordage. Le contrôle reconnaît les classes de hauteur des notes, pas leur doigté, leur octave exacte, leur rythme ni leur inversion. Il faut tester avec plusieurs téléphones et pianos avant d'utiliser cette fonction comme évaluation certificative.
+
+
+### Parcours académique étendu
+La formation comprend maintenant 10 leçons : repérage du clavier, tons et demi-tons, octaves, gamme majeure, triades, renversements, progression I–IV–V–I, rythme, accompagnement et initiation à l’improvisation. Les leçons 5 à 7 exigent une validation pratique par microphone en plus de l’examen théorique.
+
+
+## Version 5 — parcours par niveaux
+- Débutant : leçons 1 à 4.
+- Intermédiaire : leçons 5 à 7, avec validation pratique au microphone en plus de l'examen théorique.
+- Avancé : leçons 8 à 10.
+- Un niveau est visible mais verrouillé jusqu'à validation du précédent.
+- La progression et les résultats restent stockés localement sur l'appareil.
+- Le seuil des examens théoriques reste de 70 %.
+
+Note technique : le microphone utilise l'analyse spectrale du navigateur. Les performances dépendent du microphone, de l'instrument, de son accordage et du bruit ambiant. La détection ne remplace pas encore une analyse musicale de niveau studio.

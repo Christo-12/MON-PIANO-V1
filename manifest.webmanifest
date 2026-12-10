@@ -1,5 +1,5 @@
 {
-  "name": "MON PIANO — Apprendre sans partition",
+  "name": "MON PIANO — Académie musicale",
   "short_name": "MON PIANO",
   "start_url": "./",
   "display": "standalone",
@@ -13,5 +13,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "description": "Formation progressive de piano sans partition."
 }
