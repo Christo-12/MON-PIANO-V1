@@ -25,3 +25,17 @@ Pour tester localement sur ordinateur, lancer un serveur local dans ce dossier, 
 - Le quiz de notes est un exercice de reconnaissance de hauteur générée; il ne remplace pas encore l'écoute et l'analyse de chansons importées.
 - La progression est locale à un navigateur/appareil, sans compte ni synchronisation.
 - Le contenu pédagogique est un premier socle : les modules avancés, exercices d'accords, rythmes, improvisation et détection de jeu réel seront développés ensuite.
+
+## V2 — progression conditionnelle
+- Chaque leçon possède un test de validation de 10 questions.
+- Note minimale : 70 % (au moins 7 bonnes réponses sur 10).
+- La leçon suivante reste verrouillée tant que le test précédent n'est pas réussi.
+- Les tentatives et validations sont enregistrées localement.
+- Les validations manuelles de l'ancienne V1 ne sont pas considérées comme des tests réussis.
+
+## V3 — validation au microphone
+- À partir de la leçon 5 (accords), l'étudiant peut utiliser le microphone du téléphone pour faire analyser un accord joué sur un instrument physique.
+- Autorisation micro demandée par le navigateur; connexion HTTPS obligatoire.
+- Analyse locale en temps réel via Web Audio API; aucun enregistrement ni envoi audio.
+- Détection de hauteurs par analyse spectrale et tolérance de justesse.
+- Cette détection expérimentale est sensible au bruit, au timbre et à l'accordage; elle doit être testée avec un piano réel avant d'être utilisée comme unique critère de validation d'un examen.
