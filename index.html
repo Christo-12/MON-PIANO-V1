@@ -1,10 +1,269 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101827"><meta name="description" content="MON PIANO — apprendre le piano sans partition"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><title>MON PIANO</title></head><body>
-<header><div class="logo">♫</div><div><b>MON PIANO</b><small>Apprendre • Écouter • Créer</small></div><button id="install" hidden>Installer</button></header>
-<nav><button class="tab on" data-page="home">Accueil</button><button class="tab" data-page="courses">Académie</button><button class="tab" data-page="keyboard">Clavier</button><button class="tab" data-page="training">Exercices</button><button class="tab" data-page="progress">Progression</button></nav>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1b2d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Mon Piano : apprendre le piano sans partition, à l’oreille, avec les accords et l’improvisation.">
+<title>Mon Piano</title>
+<style>
+:root{--bg:#0f1b2d;--pn:#17283f;--ln:#2a3f5c;--tx:#f1ede4;--mu:#9fb0c7;--ac:#f2b544;--ok:#6fd3a0;--ko:#ef7b7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2;margin:0 0 .5em}h1{font-size:2.1rem}h2{font-size:1.5rem}h3{font-size:1.15rem;margin-top:1.2em}
+main{max-width:760px;margin:0 auto;padding:16px}section{display:none}section.on{display:block}
+.mu{color:var(--mu)}.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:0 0 12px}
+button,select,input{font:inherit}
+button{background:var(--ac);color:#1b1405;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;margin:2px 0}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--ln)}button:disabled{opacity:.45;cursor:not-allowed}
+select{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--pn);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:12px 2px;font-size:.82rem;font-weight:500;margin:0}
+nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stats div{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font:700 1.8rem Georgia,serif;color:var(--ac)}.stats span{font-size:.85rem;color:var(--mu)}
+.kb{overflow-x:auto;height:200px;border-radius:12px;background:#000;user-select:none;-webkit-user-select:none}
+#in{position:relative;display:flex;height:100%;width:max-content}
+.k{touch-action:pan-x}.w{width:44px;flex:none;background:#f1ede4;border:1px solid #444;border-radius:0 0 7px 7px;position:relative}
+.b{position:absolute;top:0;width:28px;height:62%;background:#161616;border-radius:0 0 5px 5px;z-index:2}
+.b.pent{background:#2e6b4f}.k.on{background:var(--ac)}.w.pent{box-shadow:inset 0 -12px 0 var(--ok)}.w.on.pent{box-shadow:inset 0 -12px 0 #b8801a}
+.k span{display:none;position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.68rem;color:#222;pointer-events:none}.b span{color:#eee;bottom:4px}.nm .k span{display:block}
+.op{display:block;padding:8px 4px}fieldset{border:1px solid var(--ln)}legend{font-weight:600;padding:0 6px}
+.ls{display:flex;justify-content:space-between;width:100%;text-align:left;padding:14px}.ls span{color:var(--mu);font-weight:400}
+.ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ans .ok{background:var(--ok);color:#06210f}.ans .ko{background:var(--ko);color:#2b0707}
+progress{width:100%;height:12px;accent-color:var(--ac)}.big{font:700 1.8rem Georgia,serif;color:var(--ac);min-height:2.4rem}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--ln);vertical-align:middle}.dot.t{background:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body>
+<noscript>Cette application a besoin de JavaScript pour fonctionner.</noscript>
 <main>
-<section id="home" class="page on"><div class="hero"><small>TON ESPACE MUSICAL</small><h1>Le piano,<br><em>à ton rythme.</em></h1><p>Développe ton oreille, comprends les accords et apprends à improviser sans partition.</p><button class="gold" data-go="courses">Commencer la formation →</button></div><h2>Ton parcours</h2><div class="stats"><div><b id="hLessons">0</b><small>Leçons validées</small></div><div><b id="hScore">—</b><small>Dernier score</small></div><div><b id="hDays">1</b><small>Jours de pratique</small></div></div><h2>Accès rapide</h2><div class="tiles"><button data-go="keyboard">🎹<b>Synthétiseur</b><small>Jouer les notes</small></button><button data-go="training">👂<b>Oreille musicale</b><small>Reconnaître les notes</small></button><button data-go="courses">📚<b>Mes cours</b><small>Apprendre pas à pas</small></button><button data-go="progress">📈<b>Résultats</b><small>Suivre mes acquis</small></button></div></section>
-<section id="courses" class="page"><small class="eyebrow">ACADÉMIE MON PIANO</small><h1>Ta formation</h1><p class="muted">Avance une leçon à la fois et pratique sur le clavier intégré.</p><div class="level-intro"><b>Un parcours en trois niveaux</b><p>Chaque niveau se débloque progressivement. Réussis chaque examen avec au moins 70 %. Pour les leçons d’accords, la pratique au piano physique est également obligatoire.</p></div><div id="courseList"></div><article id="lesson" class="panel" hidden></article></section>
-<section id="keyboard" class="page"><small class="eyebrow">INSTRUMENT VIRTUEL</small><h1>Le synthétiseur</h1><p class="muted">Joue avec tes doigts. Tu peux appuyer sur plusieurs touches à la fois.</p><div class="panel controls"><label>Instrument<select id="instrument"><option value="piano">Piano acoustique</option><option value="organ">Orgue</option><option value="synth">Synthétiseur</option></select></label><label>Octave de départ<select id="octave"><option>2</option><option selected>3</option><option>4</option></select></label><label><input type="checkbox" id="names" checked> Afficher les notes</label><label><input type="checkbox" id="sustain"> Sustain</label><label class="vol">Volume <input type="range" id="volume" min="0" max="100" value="65"></label></div><div class="panel"><small class="muted">Fais défiler horizontalement pour explorer les 3 octaves.</small><div class="keyscroll"><div id="keys" class="keys"></div></div><p id="playing" class="playing">Aucune note jouée</p><button class="secondary" id="scale">▶ Écouter DO majeur</button></div><div class="panel"><h3>Bibliothèque d’accords</h3><p class="muted">Écoute les accords fondamentaux et observe leurs notes.</p><div class="chord-grid" id="chordLibrary"></div></div><div class="panel"><h3>Métronome</h3><div class="metro-controls"><label>Tempo <b id="bpmValue">80 BPM</b><input id="bpm" type="range" min="40" max="200" value="80"></label><label>Mesure<select id="meter"><option value="4">4 temps</option><option value="3">3 temps</option><option value="2">2 temps</option></select></label></div><button class="gold" id="metroToggle">▶ Démarrer le métronome</button><p id="metroBeat" class="muted" aria-live="polite">Prêt à compter.</p></div><div class="panel"><h3>Repère musical</h3><p>Les touches blanches portent les noms DO, RÉ, MI, FA, SOL, LA et SI. Les touches noires représentent les notes altérées. Un clavier se répète par groupes de 12 demi-tons.</p></div></section>
-<section id="training" class="page"><small class="eyebrow">LABORATOIRE AUDITIF</small><h1>Entraîne ton oreille</h1><p class="muted">Écoute la note jouée, puis retrouve son nom.</p><div class="panel"><div class="between"><span class="pill">EXERCICE 01</span><small id="qcount">Question 1 / 5</small></div><h2 id="qtitle">Reconnaissance des notes</h2><p id="qtext">Appuie sur écouter, puis choisis ta réponse.</p><button class="listen" id="listen">▶ Écouter la note</button><div id="answers" class="answers"></div><p id="feedback" aria-live="polite"></p><button class="gold" id="next" disabled>Question suivante →</button></div><div class="panel"><h3>Atelier d’accords</h3><p class="muted">Choisis un accord, écoute-le, puis reproduis-le sur ton piano. Pour les leçons d’harmonie, la validation se fait aussi avec le microphone.</p><div class="chord-grid" id="trainingChords"></div></div><div class="panel"><h3>Conseil du professeur</h3><p>Chante la note après l'avoir entendue, puis cherche-la sur le clavier. Le but est de développer ta mémoire auditive et de reconnaître les hauteurs.</p></div></section>
-<section id="progress" class="page"><small class="eyebrow">TABLEAU DE BORD</small><h1>Ta progression</h1><p class="muted">Les résultats sont conservés sur cet appareil.</p><div class="stats"><div><b id="pLessons">0</b><small>Leçons validées</small></div><div><b id="pEx">0</b><small>Exercices terminés</small></div><div><b id="pBest">—</b><small>Meilleur score</small></div></div><div class="panel"><h3>Compétences</h3><p>Pratique instrumentale validée</p><div class="bar"><i id="bMic"></i></div><p>Repérage du clavier</p><div class="bar"><i id="bKeys"></i></div><p>Oreille musicale</p><div class="bar"><i id="bEar"></i></div><p>Harmonie</p><div class="bar"><i id="bHarmony"></i></div></div><button class="reset" id="reset">Réinitialiser ma progression</button></section>
-</main><footer>MON PIANO • Version 5.0 • Apprendre • Écouter • Créer</footer><script src="app.js"></script></body></html>
+<section id="accueil" class="on">
+<h1>Le piano, à ton rythme</h1>
+<p>Apprends sans partition : d’abord l’oreille, puis les accords, puis l’improvisation.</p>
+<button id="go"></button>
+<div class="stats"><div><b id="s1">0</b><span>Leçons validées</span></div><div><b id="s2">—</b><span>Dernier score</span></div><div><b id="s3">1</b><span>Jours de pratique</span></div></div>
+<h3>Accès rapide</h3>
+<div class="row"><button class="g" data-t="clavier">Clavier</button><button class="g" data-t="oreille">Oreille</button><button class="g" data-t="cours">Leçons</button><button class="g" data-t="bilan">Progression</button></div>
+</section>
+
+<section id="cours"></section>
+
+<section id="clavier">
+<h2>Clavier</h2>
+<div class="row">
+<label>Instrument <select id="ins"><option value="piano">Piano</option><option value="orgue">Orgue</option><option value="synth">Synthétiseur</option></select></label>
+<label>Octave de départ <select id="oct"><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>Tonalité <select id="key"><option value="0">Do</option><option value="2">Ré</option><option value="4">Mi</option><option value="5">Fa</option><option value="7">Sol</option><option value="9">La</option></select></label>
+<label>Volume <input type="range" id="vol" min="0.1" max="1" step="0.05" value="0.7"></label>
+</div>
+<div class="row">
+<label><input type="checkbox" id="nmc" checked> Noms des notes</label>
+<label><input type="checkbox" id="su"> Sustain</label>
+<label><input type="checkbox" id="pent"> Gamme pentatonique (vert)</label>
+</div>
+<div class="kb nm" id="kb"><div id="in"></div></div>
+<p class="mu" id="cur" aria-live="polite">Aucune note jouée</p>
+<p class="mu">Glisse le clavier pour changer d’octave. Sur ordinateur, les touches A à K et W, E, T, Y, U jouent aussi.</p>
+
+<h3>Accords</h3><div class="row" id="chs"></div><p class="big" id="chn"></p>
+
+<h3>Boucle d’improvisation</h3>
+<div class="card"><p>Quatre accords (I, vi, IV, V) tournent en boucle dans la tonalité choisie. Active la gamme pentatonique pour voir les touches vertes et improvise avec elles.</p>
+<button id="lp">Lancer la boucle</button><p class="big" id="lc">—</p></div>
+
+<h3>Métronome</h3>
+<div class="card"><div class="row"><label>Tempo <b id="bv">80</b> BPM <input type="range" id="bpm" min="40" max="200" value="80"></label>
+<label>Mesure <select id="sig"><option value="4">4 temps</option><option value="3">3 temps</option><option value="2">2 temps</option></select></label></div>
+<button id="mt">Démarrer le métronome</button> <span class="dot" id="dot"></span></div>
+</section>
+
+<section id="oreille">
+<h2>Entraîne ton oreille</h2>
+<label>Exercice <select id="em"><option value="note">Reconnaître une note</option><option value="sens">Monte ou descend ?</option><option value="accord">Accord majeur ou mineur ?</option></select></label>
+<div class="card" id="eq"></div>
+<p class="mu">Astuce : chante la note avant de répondre, puis cherche-la sur le clavier.</p>
+</section>
+
+<section id="bilan">
+<h2>Ta progression</h2>
+<div class="stats"><div><b id="b1">0</b><span>Leçons validées</span></div><div><b id="b2">0</b><span>Exercices terminés</span></div><div><b id="b3">—</b><span>Meilleur score</span></div></div>
+<div id="sk"></div>
+<h3>Sauvegarde</h3>
+<p class="mu">Ta progression reste sur cet appareil. Exporte-la pour la garder ou la retrouver sur un autre téléphone.</p>
+<div class="row"><button class="g" id="ex">Exporter</button><label class="g" style="border:1px solid var(--ln);border-radius:10px;padding:10px 14px;cursor:pointer">Importer<input type="file" id="im" accept="application/json" hidden></label><button class="g" id="rs">Réinitialiser ma progression</button></div>
+<p id="bm" role="status"></p>
+</section>
+</main>
+<nav aria-label="Navigation">
+<button data-t="accueil" aria-current="page">Accueil</button><button data-t="cours">Leçons</button><button data-t="clavier">Clavier</button><button data-t="oreille">Oreille</button><button data-t="bilan">Progression</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const N=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const nm=m=>N[m%12]+(Math.floor(m/12)-1);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* ---------- état ---------- */
+let P={d:{},pr:{},ex:0,best:null,last:null,days:[],ear:{}};
+try{Object.assign(P,JSON.parse(localStorage.getItem('mp5')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mp5',JSON.stringify(P))}catch(e){}};
+(()=>{const t=new Date().toISOString().slice(0,10);if(!P.days.includes(t)){P.days.push(t);save()}})();
+/* ---------- audio ---------- */
+let AC,master;const S={sus:false};
+function ctx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();master.gain.value=+$('#vol').value;return AC}
+function note(m,dur){
+ const a=ctx(),t=a.currentTime,f=440*2**((m-69)/12),g=a.createGain(),o=[],inst=$('#ins').value;let out=g;
+ const mk=(ty,fr,v)=>{const os=a.createOscillator(),og=a.createGain();os.type=ty;os.frequency.value=fr;og.gain.value=v;os.connect(og);og.connect(g);os.start(t);o.push(os)};
+ g.gain.setValueAtTime(0,t);
+ if(inst==='piano'){mk('triangle',f,.6);mk('sine',2*f,.25);mk('sine',3*f,.1);g.gain.linearRampToValueAtTime(.8,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.forEach(x=>x.stop(t+2.7))}
+ else if(inst==='orgue'){[1,2,3,4].forEach((h,i)=>mk('sine',f*h,.4/(i+1)));g.gain.linearRampToValueAtTime(.6,t+.02)}
+ else{const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;g.connect(lp);lp.connect(master);out=lp;mk('sawtooth',f,.35);mk('square',f*1.005,.15);g.gain.linearRampToValueAtTime(.5,t+.02)}
+ if(out===g)g.connect(master);
+ let done=false;
+ const rel=()=>{if(done)return;done=true;const n=a.currentTime,r=inst==='piano'?(S.sus?1.5:.3):(S.sus?1.2:.15);g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(Math.max(g.gain.value,.0002),n);g.gain.exponentialRampToValueAtTime(.0001,n+r);o.forEach(x=>{try{x.stop(n+r+.05)}catch(e){}})};
+ if(dur)setTimeout(rel,dur*1000);
+ return rel;
+}
+const I={M:[0,4,7],m:[0,3,7],'7':[0,4,7,10]},chord=(r,t)=>I[t].map(i=>r+i);
+function demo(seq,gap=650){seq.forEach((ns,i)=>setTimeout(()=>ns.forEach(m=>note(m,1.1)),i*gap))}
+/* ---------- clavier ---------- */
+const NF=['Do','Ré♭','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'],K=()=>+$('#key').value;
+const held={};
+function buildKb(){
+ const o0=+$('#oct').value,st=12*(o0+1),el=$('#in'),pe=$('#pent').checked;el.innerHTML='';let w=0;
+ for(let m=st;m<=st+36;m++){
+  const pc=m%12,bl=[1,3,6,8,10].includes(pc),k=document.createElement('div');
+  k.className='k '+(bl?'b':'w')+(pe&&[0,2,4,7,9].includes((pc+12-K())%12)?' pent':'');k.dataset.m=m;k.setAttribute('role','button');k.setAttribute('aria-label',nm(m));
+  k.innerHTML='<span>'+(bl?N[pc]:N[pc]+(pc===0?Math.floor(m/12)-1:''))+'</span>';
+  if(bl)k.style.left=(w*44-14)+'px';else w++;
+  el.appendChild(k);
+ }
+ $('#kb').scrollLeft=(4-o0)*308;
+}
+function notes(){$('#cur').textContent=Object.values(held).map(h=>nm(+h.k.dataset.m)).join(', ')||'Aucune note jouée'}
+function press(id,k){if(held[id]||!k)return;held[id]={k,r:note(+k.dataset.m)};k.classList.add('on');notes()}
+function rel(id){const h=held[id];if(!h)return;h.k.classList.remove('on');h.r();delete held[id];notes()}
+$('#in').addEventListener('pointerdown',e=>press(e.pointerId,e.target.closest('.k')));
+$('#in').addEventListener('pointerout',e=>{if(e.pointerType==='mouse')rel(e.pointerId)});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>rel(e.pointerId)));
+const KC=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK'];
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!$('#clavier').classList.contains('on'))return;const i=KC.indexOf(e.code);if(i<0)return;press(e.code,$('#in').querySelector(`[data-m="${12*(+$('#oct').value+2)+i}"]`))});
+addEventListener('keyup',e=>rel(e.code));
+$('#oct').onchange=$('#pent').onchange=buildKb;
+$('#nmc').onchange=e=>$('#kb').classList.toggle('nm',e.target.checked);
+$('#su').onchange=e=>S.sus=e.target.checked;
+const CH=[[0,'M'],[5,'M'],[7,'M'],[9,'m'],[2,'m'],[4,'m'],[7,'7']],TY={M:' majeur',m:' mineur','7':' 7'};
+function buildCh(){const el=$('#chs');el.innerHTML='';CH.forEach(c=>{const r=(K()+c[0])%12,b=document.createElement('button');b.className='g';b.textContent=NF[r]+TY[c[1]];b.onclick=()=>{const ns=chord(60+r,c[1]);ns.forEach(m=>note(m,1.4));$('#chn').textContent=ns.map(m=>NF[m%12]).join(' – ')};el.appendChild(b)})}
+$('#key').onchange=()=>{buildKb();buildCh();if(lp){loop();loop()}};buildCh();
+/* ---------- métronome et boucle ---------- */
+const mt={on:false,beat:0,next:0,id:0};
+function tick(){const a=ctx();while(mt.next<a.currentTime+.15){const acc=mt.beat%+$('#sig').value===0,t=mt.next,o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.06);setTimeout(()=>{$('#dot').classList.add('t');setTimeout(()=>$('#dot').classList.remove('t'),80)},Math.max(0,(t-a.currentTime)*1000));mt.beat++;mt.next+=60/$('#bpm').value}}
+$('#mt').onclick=()=>{if(mt.on){clearInterval(mt.id);mt.on=false;$('#mt').textContent='Démarrer le métronome';return}mt.on=true;mt.beat=0;mt.next=ctx().currentTime+.05;mt.id=setInterval(tick,25);tick();$('#mt').textContent='Arrêter le métronome'};
+let lp=null;const GR=[[0,'M','Do'],[9,'m','La mineur'],[5,'M','Fa'],[7,'M','Sol']];
+function loop(){if(lp){clearInterval(lp);lp=null;$('#lp').textContent='Lancer la boucle';$('#lc').textContent='—';return}
+ let i=0;const bar=()=>{const g=GR[i++%4];$('#lc').textContent=NF[(K()+g[0])%12]+(g[1]==='m'?' mineur':'');chord(48+K()+g[0],g[1]).forEach(m=>note(m,60/$('#bpm').value*3.8))};
+ bar();lp=setInterval(bar,240000/$('#bpm').value);$('#lp').textContent='Arrêter la boucle'}
+$('#lp').onclick=loop;
+$('#bpm').oninput=()=>{$('#bv').textContent=$('#bpm').value;if(lp){loop();loop()}};
+/* ---------- leçons ---------- */
+const DEMO={gamme:[60,62,64,65,67,69,71,72].map(x=>[x]),accords:[[60,64,67],[65,69,72],[67,71,74]],mm:[[60,64,67],[60,63,67]],penta:[60,62,64,67,69,72].map(x=>[x]),grille:[[48,52,55],[57,60,64],[53,57,60],[55,59,62]]};
+const LV=['Niveau 1 : repères','Niveau 2 : accords','Niveau 3 : créer'];
+const L=[
+{lv:0,t:'Le clavier est une carte',d:'gamme',b:'Les touches noires vont par groupes de 2 puis de 3. La touche blanche juste à gauche d’un groupe de 2 touches noires est toujours un <b>Do</b>. Ensuite les notes se suivent : Do, Ré, Mi, Fa, Sol, La, Si, puis le Do revient.',q:[['Où trouve-t-on la note Do ?',['À gauche du groupe de 2 touches noires','À droite du groupe de 3 touches noires','Entre les deux groupes'],0],['Combien de touches noires y a-t-il dans le premier groupe ?',['2','3','5'],0],['Quelle note revient après Si ?',['Do','Fa','La'],0]]},
+{lv:0,t:'Les demi-tons',d:'gamme',b:'Entre deux touches voisines, blanches ou noires, il y a un <b>demi-ton</b>. Une octave compte 12 demi-tons. Il n’y a pas de touche noire entre Mi et Fa, ni entre Si et Do : ces notes sont déjà à un demi-ton l’une de l’autre.',q:[['Combien de demi-tons dans une octave ?',['12','7','8'],0],['Entre quelles notes n’y a-t-il pas de touche noire ?',['Mi et Fa','Do et Ré','Sol et La'],0]]},
+{lv:1,t:'Les accords Do, Fa, Sol',d:'accords',p:1,mc:[[0,'M'],[5,'M'],[7,'M']],b:'Un accord joue 3 notes ensemble. En Do, les trois accords de base sont <b>Do</b> (Do Mi Sol), <b>Fa</b> (Fa La Do) et <b>Sol</b> (Sol Si Ré). Avec eux, tu accompagnes des centaines de chansons. Retiens leur forme sur le clavier plutôt que les noms des notes.',q:[['Quelles notes forment l’accord de Do ?',['Do Mi Sol','Do Ré Mi','Do Fa Sol'],0],['Quels sont les 3 accords de base en Do ?',['Do, Fa, Sol','Do, Ré, Mi','Do, La, Si'],0]]},
+{lv:1,t:'Majeur et mineur',d:'mm',p:1,mc:[[0,'M'],[0,'m']],b:'L’accord majeur sonne joyeux : Do Mi Sol. Si tu baisses la note du milieu d’un demi-ton, il devient mineur et plus triste : Do Mi♭ Sol. La mineur (La Do Mi) est l’accord le plus utile après les trois de base.',q:[['Quelle note change entre majeur et mineur ?',['La note du milieu','La première','La dernière'],0],['Quel accord sonne plus triste ?',['Mineur','Majeur','Aucun des deux'],0]]},
+{lv:2,t:'La gamme pentatonique',d:'penta',b:'<b>Do Ré Mi Sol La</b> : cinq notes qui sonnent bien sur n’importe quel accord de Do. Joue-les dans le désordre, répète une idée, laisse des silences. Active « Gamme pentatonique » dans l’onglet Clavier pour voir ces touches en vert.',q:[['Quelles notes forment la pentatonique de Do ?',['Do Ré Mi Sol La','Do Mi Fa Sol Si','Do Ré Fa La Si'],0],['Pourquoi est-elle idéale pour improviser ?',['Il est presque impossible de sonner faux','Elle est très rapide','Elle utilise seulement les touches noires'],0]]},
+{lv:2,t:'Improviser sur une grille',d:'grille',p:1,mc:[[0,'M'],[9,'m'],[5,'M'],[7,'M']],b:'Lance la boucle Do, La mineur, Fa, Sol dans l’onglet Clavier. Une main joue l’accord, l’autre invente avec la pentatonique. Commence avec 2 ou 3 notes seulement, puis ose plus.',q:[['Combien d’accords y a-t-il dans la boucle ?',['4','2','7'],0],['Que joue la main libre ?',['Des notes de la pentatonique','N’importe quelle touche noire','Rien'],0]]}
+];
+let cur=null;
+const un=i=>i===0||P.d[i-1]>=70;
+function nextL(){const i=L.findIndex((l,i)=>!(P.d[i]>=70));return i<0?null:i}
+function renderL(){
+ const el=$('#cours');if(cur!==null)return lesson(cur);
+ let h='<h2>Ta formation</h2><p class="mu">Réussis chaque examen avec au moins 70 % pour débloquer la suite. Pour les leçons d’accords et d’improvisation, pratique aussi sur ton piano.</p>';
+ LV.forEach((n,v)=>{h+=`<h3>${n}</h3>`;L.forEach((l,i)=>{if(l.lv!==v)return;h+=`<button class="card ls g" data-i="${i}" ${un(i)?'':'disabled'}><b>${l.t}</b><span>${!un(i)?'Verrouillée':P.d[i]>=70?'Validée, '+P.d[i]+' %':'À faire'}</span></button>`})});
+ el.innerHTML=h;el.querySelectorAll('.ls').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;renderL();scrollTo(0,0)});
+}
+function lesson(i){
+ const l=L[i];let h=`<button class="g" id="back">Retour aux leçons</button><h2>${l.t}</h2><p>${l.b}</p><button id="dm">Écouter l’exemple</button>`;
+ if(l.p)h+=`<label class="card" style="display:block"><input type="checkbox" id="pr" ${P.pr[i]?'checked':''}> J’ai pratiqué cette leçon sur mon piano ou mon clavier</label>`;
+ if(l.mc)h+='<button class="g" id="mic">Valider avec le micro</button><p id="mm" class="mu" role="status"></p>';h+='<h3>Examen</h3>';
+ l.q.forEach((q,k)=>{const ix=q[1].map((_,j)=>j).sort(()=>Math.random()-.5);h+=`<fieldset class="card"><legend>${q[0]}</legend>`+ix.map(j=>`<label class="op"><input type="radio" name="q${k}" value="${j}"> ${q[1][j]}</label>`).join('')+'</fieldset>'});
+ h+='<button id="val">Valider l’examen</button><p id="res" role="status"></p>';
+ $('#cours').innerHTML=h;
+ $('#back').onclick=()=>{cur=null;renderL()};$('#dm').onclick=()=>demo(DEMO[l.d]);
+ const pr=$('#pr');if(pr)pr.onchange=()=>{P.pr[i]=pr.checked;save()};if(l.mc)$('#mic').onclick=()=>micCheck(l.mc,i);
+ $('#val').onclick=()=>{
+  let ok=0;l.q.forEach((q,k)=>{const c=document.querySelector(`input[name=q${k}]:checked`);if(c&&+c.value===q[2])ok++});
+  const s=Math.round(ok/l.q.length*100),r=$('#res');P.last=s;P.ex++;
+  if(s>=70&&l.p&&!P.pr[i]){r.textContent=`Score : ${s} %. Coche d’abord la case de pratique sur ton piano, puis revalide.`}
+  else if(s>=70){P.d[i]=Math.max(P.d[i]||0,s);P.best=Math.max(P.best||0,s);r.textContent=`Réussi, ${s} %. Leçon validée.`}
+  else r.textContent=`Score : ${s} %. Relis la leçon et réessaie.`;
+  save();
+ };
+}
+let micStop=null;
+async function micCheck(T,i){
+ const mm=$('#mm');if(micStop)micStop();
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){mm.textContent='Micro inaccessible. Autorise-le dans le navigateur, ou coche la case à la main.';return}
+ const a=ctx(),an=a.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=.5;a.createMediaStreamSource(st).connect(an);
+ const b=new Float32Array(an.frequencyBinCount),hz=a.sampleRate/an.fftSize,lo=Math.ceil(70/hz),hi=Math.min(b.length,Math.floor(2200/hz));
+ let ti=0,hit=0;
+ const say=()=>mm.textContent=`Joue et tiens l’accord ${NF[T[ti][0]]}${T[ti][1]==='m'?' mineur':' majeur'} (${ti+1} sur ${T.length}).`;
+ const end=()=>{clearInterval(iv);clearTimeout(to);st.getTracks().forEach(x=>x.stop());micStop=null};
+ micStop=end;say();
+ const iv=setInterval(()=>{
+  an.getFloatFrequencyData(b);const c=Array(12).fill(0);let tot=0,mx=-200;
+  for(let j=lo;j<hi;j++){const p=10**(b[j]/10),pc=((Math.round(12*Math.log2(j*hz/440))+9)%12+12)%12;c[pc]+=p;tot+=p;if(b[j]>mx)mx=b[j]}
+  const [r,t]=T[ti],ps=chord(r,t).map(x=>x%12),alt=(r+(t==='m'?4:3))%12,good=mx>-70&&ps.reduce((q,x)=>q+c[x],0)/tot>.6&&c[ps[1]]>c[alt]*1.5;
+  hit=good?hit+1:Math.max(0,hit-1);
+  if(hit>=4){hit=0;ti++;if(ti>=T.length){end();P.pr[i]=true;save();const pr=$('#pr');if(pr)pr.checked=true;mm.textContent='Bravo, tout est reconnu. Passe maintenant l’examen.';return}say()}
+ },150);
+ const to=setTimeout(()=>{end();mm.textContent='Temps écoulé. Réessaie plus près du micro, ou coche la case à la main.'},90000);
+}
+/* ---------- oreille ---------- */
+const E={q:0,sc:0,cur:null,done:false},WH=[0,2,4,5,7,9,11];
+function newQ(){
+ const m=$('#em').value;let q;
+ if(m==='note'){const x=60+rnd(WH);q={p:()=>demo([[x]]),a:N[x%12],o:WH.map(w=>N[w])}}
+ else if(m==='sens'){const x=60+rnd(WH),y=x+rnd([-7,-5,-4,-2,-1,1,2,4,5,7]);q={p:()=>demo([[x],[y]],600),a:y>x?'Monte':'Descend',o:['Monte','Descend']}}
+ else{const x=60+rnd([0,2,4,5,7,9]),t=rnd(['M','m']);q={p:()=>demo([chord(x,t)]),a:t==='M'?'Majeur':'Mineur',o:['Majeur','Mineur']}}
+ E.cur=q;E.done=false;renderE();q.p();
+}
+function renderE(msg=''){
+ const q=E.cur,el=$('#eq');
+ el.innerHTML=`<p class="mu">Question ${E.q+1} sur 5</p><button id="rp">Écouter</button><div class="ans">${q.o.map(o=>`<button class="g" data-o="${o}" ${E.done?'disabled':''}>${o}</button>`).join('')}</div><p role="status" id="fb">${msg}</p>${E.done?`<button id="nx">${E.q===4?'Voir le résultat':'Question suivante'}</button>`:''}`;
+ $('#rp').onclick=()=>q.p();
+ el.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{
+  E.done=true;const good=b.dataset.o===q.a;if(good)E.sc++;
+  renderE(good?'Bonne réponse.':`Raté, c’était : ${q.a}.`);
+  $('#eq').querySelectorAll('.ans button').forEach(x=>{if(x.dataset.o===q.a)x.className='ok';else if(x===b&&!good)x.className='ko'});
+ });
+ if($('#nx'))$('#nx').onclick=()=>{if(E.q<4){E.q++;newQ();return}
+  const s=E.sc*20,m=$('#em').value;P.ex++;P.last=s;P.best=Math.max(P.best||0,s);P.ear[m]=Math.max(P.ear[m]||0,s);save();
+  el.innerHTML=`<h3>Résultat : ${E.sc} sur 5</h3><button id="re">Recommencer</button>`;$('#re').onclick=startE};
+}
+function startE(){E.q=0;E.sc=0;newQ()}
+$('#em').onchange=startE;
+/* ---------- accueil et bilan ---------- */
+const nd=()=>L.filter((l,i)=>P.d[i]>=70).length;
+function renderH(){$('#s1').textContent=nd();$('#s2').textContent=P.last==null?'—':P.last+' %';$('#s3').textContent=P.days.length;const n=nextL();$('#go').textContent=n===null?'Revoir les leçons':n===0&&!P.d[0]?'Commencer la formation':'Continuer : '+L[n].t;$('#go').onclick=()=>{cur=n;show('cours')}}
+function renderB(){
+ $('#b1').textContent=nd();$('#b2').textContent=P.ex;$('#b3').textContent=P.best==null?'—':P.best+' %';
+ const lv=(a,b)=>Math.round(L.slice(a,b).filter((l,i)=>P.d[a+i]>=70).length/(b-a)*100),ea=Math.round((['note','sens','accord'].reduce((s,k)=>s+(P.ear[k]||0),0))/3);
+ $('#sk').innerHTML=[['Repérage du clavier',lv(0,2)],['Harmonie',lv(2,4)],['Création et improvisation',lv(4,6)],['Oreille musicale',ea]].map(x=>`<label>${x[0]} : ${x[1]} %<progress max="100" value="${x[1]}"></progress></label><br>`).join('');
+}
+$('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='mon-piano-progression.json';a.click();$('#bm').textContent='Fichier exporté.'};
+$('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(typeof d!=='object'||!d.d)throw 0;P=Object.assign({d:{},pr:{},ex:0,best:null,last:null,days:[],ear:{}},d);save();renderB();$('#bm').textContent='Progression importée.'}catch(x){$('#bm').textContent='Ce fichier n’est pas une sauvegarde Mon Piano valide.'}})};
+let rt=0;$('#rs').onclick=()=>{if(!rt){$('#rs').textContent='Confirmer la réinitialisation';rt=setTimeout(()=>{rt=0;$('#rs').textContent='Réinitialiser ma progression'},4000);return}clearTimeout(rt);rt=0;P={d:{},pr:{},ex:0,best:null,last:null,days:[new Date().toISOString().slice(0,10)],ear:{}};save();$('#rs').textContent='Réinitialiser ma progression';renderB();$('#bm').textContent='Progression réinitialisée.'};
+/* ---------- navigation ---------- */
+function show(t){if(micStop)micStop();
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
+ $$('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(t==='cours'){renderL()}if(t==='bilan')renderB();if(t==='accueil'){cur=null;renderH()}if(t==='oreille'&&!E.cur)startE();
+ scrollTo(0,0);
+}
+$$('[data-t]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='cours')cur=null;show(b.dataset.t)}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+buildKb();renderH();
+</script></body></html>
