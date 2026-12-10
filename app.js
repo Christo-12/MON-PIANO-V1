@@ -7,13 +7,183 @@ const lessons=[
 [4,'Module 2 — Gammes et tonalités','Construire la gamme de DO majeur','Découvrir la structure d’une gamme majeure.',`<h3>La formule de la gamme majeure</h3><p>Ton – Ton – Demi-ton – Ton – Ton – Ton – Demi-ton.</p><p>En DO majeur : DO, RÉ, MI, FA, SOL, LA, SI, DO.</p><div class="tip">Comprends les distances entre les notes : c’est ce qui permet de transposer une gamme.</div>`],
 [5,'Module 3 — Construction des accords','Accords majeurs et mineurs','Construire un accord de trois notes.',`<h3>Accord majeur</h3><p>Fondamentale, tierce majeure et quinte juste. Exemple : DO–MI–SOL.</p><h3>Accord mineur</h3><p>Fondamentale, tierce mineure et quinte juste. Exemple : DO–MI♭–SOL.</p><div class="tip">Écoute successivement DO majeur et DO mineur. La tierce change, ce qui modifie la couleur de l’accord.</div>`]
 ];
-let done=JSON.parse(localStorage.mpDone||'[]'),scores=JSON.parse(localStorage.mpScores||'[]');
-function save(){localStorage.mpDone=JSON.stringify(done);localStorage.mpScores=JSON.stringify(scores)}
-function nav(id){$$('.page').forEach(x=>x.classList.toggle('on',x.id===id));$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.page===id));if(id==='courses')renderCourses();if(id==='progress')renderProgress();scrollTo(0,0)}
+let scores=JSON.parse(localStorage.mpScores||'[]');
+let passed=JSON.parse(localStorage.mpPassed||'{}'), attempts=JSON.parse(localStorage.mpAttempts||'{}');
+let done=Object.keys(passed).filter(k=>passed[k]).map(Number);
+const PASS_MARK=70;
+function save(){localStorage.mpDone=JSON.stringify(done);localStorage.mpScores=JSON.stringify(scores);localStorage.mpPassed=JSON.stringify(passed);localStorage.mpAttempts=JSON.stringify(attempts)}
+function isUnlocked(id){return id===1 || !!passed[id-1]}
+function lessonStatus(id){return passed[id]?'Réussie ✓':isUnlocked(id)?'À étudier':'Verrouillée 🔒'}
+function nav(id){stopMicPractice();$$('.page').forEach(x=>x.classList.toggle('on',x.id===id));$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.page===id));if(id==='courses')renderCourses();if(id==='progress')renderProgress();scrollTo(0,0)}
 $$('.tab').forEach(b=>b.onclick=()=>nav(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));
 function home(){ $('#hLessons').textContent=done.length;$('#hScore').textContent=scores.length?Math.round(scores.at(-1))+'%':'—';$('#hDays').textContent=1}
-function renderCourses(){let groups={};lessons.forEach(l=>(groups[l[1]]??=[]).push(l));$('#courseList').innerHTML=Object.entries(groups).map(([m,ls],i)=>`<div class="module"><div class="modulehead"><div><small>MODULE ${i+1}</small><b>${m.split('—')[1]}</b></div><span>${ls.filter(l=>done.includes(l[0])).length}/${ls.length}</span></div>${ls.map(l=>`<div class="lessonrow"><div><b>${l[0]}. ${l[2]}</b><small>${l[3]}</small></div><button data-open="${l[0]}">${done.includes(l[0])?'Revoir':'Étudier'}</button></div>`).join('')}</div>`).join('');$$('[data-open]').forEach(b=>b.onclick=()=>openLesson(+b.dataset.open))}
-function openLesson(id){let l=lessons.find(x=>x[0]===id);$('#lesson').hidden=false;$('#lesson').innerHTML=`<div class="lessonbody"><button class="secondary" id="back">← Retour aux modules</button><p class="eyebrow">LEÇON ${id}</p><h2>${l[2]}</h2><p class="muted">${l[3]}</p>${l[4]}<button class="gold" id="complete">${done.includes(id)?'Leçon validée ✓':'Valider cette leçon ✓'}</button></div>`;$('#back').onclick=()=>{$('#lesson').hidden=true;renderCourses()};$('#complete').onclick=()=>{if(!done.includes(id))done.push(id);save();home();renderCourses();openLesson(id)};$('#lesson').scrollIntoView({behavior:'smooth'})}
+const tests={
+1:[
+["Combien de noms de notes naturelles existe-t-il ?",["5","6","7","8"],2],
+["Quelle touche blanche se trouve juste à gauche d’un groupe de deux touches noires ?",["DO","FA","SOL","SI"],0],
+["Quelle touche blanche se trouve juste à gauche d’un groupe de trois touches noires ?",["DO","RÉ","FA","LA"],2],
+["Quel est l’ordre des notes naturelles ?",["DO RÉ MI FA SOL LA SI","DO MI RÉ FA LA SOL SI","RÉ MI FA SOL LA SI DO","DO RÉ FA MI SOL SI LA"],0],
+["Comment retrouver rapidement les DO sur le clavier ?",["À droite des groupes de trois noires","À gauche des groupes de deux noires","Entre deux groupes de trois noires","À droite de chaque touche noire"],1],
+["Les touches noires sont notamment utilisées pour jouer…",["Les notes altérées","Uniquement les DO","Uniquement les notes graves","Les silences"],0],
+["Combien de touches noires trouve-t-on dans un groupe complet ?",["2","3","4","5"],1],
+["Après SI, quelle note recommence le cycle des notes naturelles ?",["FA","SOL","DO","MI"],2],
+["Quelle touche blanche se trouve entre DO et MI ?",["FA","RÉ","SOL","SI"],1],
+["Le clavier est organisé en…",["Groupes répétitifs de touches","Une suite sans répétition","Groupes de quatre touches blanches","Groupes de cinq touches noires uniquement"],0]],
+2:[
+["Un demi-ton correspond à…",["Deux touches","La distance entre deux touches voisines","Deux tons","Une octave"],1],
+["Un ton équivaut à…",["Un demi-ton","Deux demi-tons","Trois demi-tons","Une octave"],1],
+["Entre MI et FA, il y a…",["Un ton","Un ton et demi","Un demi-ton","Deux tons"],2],
+["Entre SI et DO, il y a…",["Un demi-ton","Un ton","Deux tons","Trois demi-tons"],0],
+["Combien de demi-tons séparent DO et RÉ ?",["1","2","3","4"],1],
+["Combien de demi-tons séparent FA et SOL ?",["1","2","3","4"],1],
+["Combien de demi-tons séparent DO et DO♯ ?",["1","2","3","4"],0],
+["Quelle paire de notes naturelles est séparée par un demi-ton ?",["DO-RÉ","RÉ-MI","MI-FA","FA-SOL"],2],
+["Quelle paire de notes naturelles est aussi séparée par un demi-ton ?",["LA-SI","SI-DO","DO-RÉ","SOL-LA"],1],
+["Un déplacement de deux touches voisines sur le clavier correspond généralement à…",["Un ton","Une octave","Un demi-ton","Une quinte"],0]],
+3:[
+["Une octave contient…",["7 demi-tons","10 demi-tons","12 demi-tons","14 demi-tons"],2],
+["Deux notes séparées d’une octave portent…",["Toujours des noms différents","Le même nom","Toujours la même fréquence","Aucune relation"],1],
+["Les notes les plus graves se trouvent généralement…",["À gauche","À droite","Au centre seulement","Au-dessus du clavier"],0],
+["Les notes les plus aiguës se trouvent généralement…",["À gauche","À droite","En dessous","Sur les touches noires uniquement"],1],
+["Quel rôle est souvent confié à la main gauche ?",["La mélodie uniquement","L’accompagnement ou les basses","Les notes les plus aiguës","Aucun rôle"],1],
+["Quel rôle est souvent confié à la main droite ?",["La mélodie","Les basses uniquement","Les pédales","Les silences"],0],
+["Deux DO séparés d’une octave ont-ils le même nom ?",["Oui","Non","Seulement sur un orgue","Seulement sur un piano"],0],
+["Quand on se déplace vers la droite du clavier, les sons deviennent généralement…",["Plus graves","Plus aigus","Plus faibles obligatoirement","Identiques"],1],
+["Combien de notes chromatiques séparent un DO d’un DO à l’octave supérieure ?",["7","8","10","12"],3],
+["Une octave est un intervalle entre…",["Deux notes de même nom à des hauteurs différentes","Deux notes voisines","Deux accords mineurs","Deux touches noires voisines"],0]],
+4:[
+["Quelle est la formule de la gamme majeure ?",["T-T-D-T-T-T-D","T-D-T-T-D-T-T","D-T-T-T-T-D-T","T-T-T-D-T-T-D"],0],
+["Quelle note vient après MI dans DO majeur ?",["RÉ","FA","SOL","LA"],1],
+["Quelle note vient après SI dans la gamme de DO majeur ?",["LA","DO","RÉ","MI"],1],
+["Entre MI et FA, la distance est…",["Un ton","Un demi-ton","Deux tons","Trois demi-tons"],1],
+["Combien de notes différentes compte la gamme de DO majeur avant de revenir au DO ?",["5","6","7","8"],2],
+["Quel intervalle sépare les degrés III et IV de la gamme majeure ?",["Un ton","Un demi-ton","Deux tons","Une octave"],1],
+["Quel est le premier degré de la gamme de DO majeur ?",["DO","RÉ","MI","SOL"],0],
+["Quelle note est le cinquième degré de DO majeur ?",["FA","SOL","LA","SI"],1],
+["Combien de tons successifs y a-t-il au début de la formule majeure ?",["1","2","3","4"],1],
+["Quelle note vient juste avant SI dans la gamme de DO majeur ?",["SOL","LA","DO","MI"],1]],
+5:[
+["Quelles notes forment l’accord de DO majeur ?",["DO-MI-SOL","DO-MI♭-SOL","DO-FA-LA","DO-RÉ-SOL"],0],
+["Quelles notes forment l’accord de DO mineur ?",["DO-MI-SOL","DO-MI♭-SOL","DO-FA-SOL","DO-RÉ-LA"],1],
+["La note qui définit la qualité majeure ou mineure est principalement…",["La fondamentale","La tierce","La quinte","L’octave"],1],
+["Un accord de trois sons est appelé…",["Une gamme","Une triade","Un intervalle","Une octave"],1],
+["Dans DO-MI-SOL, DO est…",["La tierce","La quinte","La fondamentale","La sensible"],2],
+["Dans DO-MI-SOL, MI est…",["La fondamentale","La tierce","La quinte","L’octave"],1],
+["Dans DO-MI-SOL, SOL est…",["La fondamentale","La tierce","La quinte","La septième"],2],
+["Quel élément change entre DO majeur et DO mineur ?",["La fondamentale","La tierce","La quinte","Le nom de l’accord"],1],
+["Un accord mineur possède une tierce…",["Majeure","Mineure","Juste augmentée","Diminuée de deux octaves"],1],
+["Quelle note transforme DO-MI-SOL en DO mineur ?",["MI♭","FA","SOL♯","RÉ"],0]]
+};
+let testIndex=0,testScore=0,testChosen=false;
+function renderCourses(){
+ let groups={};lessons.forEach(l=>(groups[l[1]]??=[]).push(l));
+ $('#courseList').innerHTML=Object.entries(groups).map(([m,ls],i)=>`<div class="module"><div class="modulehead"><div><small>MODULE ${i+1}</small><b>${m.split('—')[1]}</b></div><span>${ls.filter(l=>passed[l[0]]).length}/${ls.length} réussies</span></div>${ls.map(l=>{let unlocked=isUnlocked(l[0]),ok=!!passed[l[0]];return `<div class="lessonrow"><div><b>${l[0]}. ${l[2]}</b><small>${l[3]} • ${lessonStatus(l[0])}${attempts[l[0]]?' • '+attempts[l[0]]+' tentative(s)':''}</small></div><button data-open="${l[0]}" ${unlocked?'':'disabled'}>${ok?'Revoir':unlocked?'Étudier':'🔒'}</button></div>`}).join('')}</div>`).join('');
+ $$('[data-open]').forEach(b=>b.onclick=()=>openLesson(+b.dataset.open));
+}
+function openLesson(id){
+ if(!isUnlocked(id))return;
+ let l=lessons.find(x=>x[0]===id);
+ $('#lesson').hidden=false;
+ $('#lesson').innerHTML=`<div class="lessonbody"><button class="secondary" id="back">← Retour aux modules</button><p class="eyebrow">LEÇON ${id}</p><h2>${l[2]}</h2><p class="muted">${l[3]}</p>${l[4]}${id>=5?micPracticeHTML():''}<div class="tip"><b>Validation obligatoire</b><br>Après avoir étudié cette leçon, passe le test. Il faut obtenir au moins ${PASS_MARK}% pour débloquer la leçon suivante. Tu peux recommencer autant de fois que nécessaire.</div><button class="gold" id="beginTest">Passer le test de la leçon →</button>${passed[id]?'<p class="good">Cette leçon est déjà validée. La leçon suivante est débloquée.</p>':''}</div>`;
+ $('#back').onclick=()=>{stopMicPractice();$('#lesson').hidden=true;renderCourses()};
+ $('#beginTest').onclick=()=>startLessonTest(id);
+ $('#lesson').scrollIntoView({behavior:'smooth'});if(id>=5)setupMicPractice();
+}
+function startLessonTest(id){
+ testIndex=0;testScore=0;testChosen=false;
+ renderLessonQuestion(id);
+}
+function renderLessonQuestion(id){
+ testChosen=false;
+ let questions=tests[id],q=questions[testIndex];
+ $('#lesson').innerHTML=`<div class="lessonbody"><button class="secondary" id="quitTest">← Retour à la leçon</button><p class="eyebrow">ÉVALUATION • LEÇON ${id}</p><div class="between"><h2>Question ${testIndex+1} / ${questions.length}</h2><span class="pill">Minimum ${PASS_MARK}%</span></div><p>${q[0]}</p><div class="answers">${q[1].map((a,i)=>`<button data-test-answer="${i}">${a}</button>`).join('')}</div><p id="testFeedback" aria-live="polite"></p><button class="gold" id="testNext" disabled>${testIndex===questions.length-1?'Terminer le test':'Question suivante →'}</button></div>`;
+ $('#quitTest').onclick=()=>openLesson(id);
+ $$('[data-test-answer]').forEach(b=>b.onclick=()=>chooseLessonAnswer(id,+b.dataset.testAnswer));
+ $('#testNext').onclick=()=>{if(testIndex<questions.length-1){testIndex++;renderLessonQuestion(id)}else finishLessonTest(id)};
+}
+function chooseLessonAnswer(id,answer){
+ if(testChosen)return;testChosen=true;
+ let q=tests[id][testIndex],correct=answer===q[2];if(correct)testScore++;
+ $$('[data-test-answer]').forEach(b=>{b.disabled=true;if(+b.dataset.testAnswer===q[2])b.classList.add('selected')});
+ $('#testFeedback').textContent=correct?'Bonne réponse !':'Réponse incorrecte. La bonne réponse est : '+q[1][q[2]]+'.';
+ $('#testFeedback').className=correct?'good':'bad';$('#testNext').disabled=false;
+}
+function finishLessonTest(id){
+ let percent=Math.round(testScore/tests[id].length*100);
+ attempts[id]=(attempts[id]||0)+1;
+ scores.push(percent);
+ if(percent>=PASS_MARK){passed[id]=true;if(!done.includes(id))done.push(id)}
+ save();home();renderProgress();
+ let next=lessons.find(l=>l[0]===id+1);
+ $('#lesson').innerHTML=`<div class="lessonbody"><p class="eyebrow">RÉSULTAT DE L’ÉVALUATION</p><h2>${percent>=PASS_MARK?'Félicitations ! Leçon validée.':'Tu y es presque !'}</h2><p class="muted">Leçon ${id} • ${testScore}/${tests[id].length} bonnes réponses</p><div class="stats"><div><b>${percent}%</b><small>Ton résultat</small></div><div><b>${PASS_MARK}%</b><small>Note minimale</small></div><div><b>${attempts[id]}</b><small>Tentative(s)</small></div></div><p class="${percent>=PASS_MARK?'good':'bad'}">${percent>=PASS_MARK?'La leçon suivante est maintenant débloquée.':'La leçon suivante reste verrouillée. Révise le cours et retente le test.'}</p><button class="gold" id="retry">${percent>=PASS_MARK?'Revoir la leçon':'Recommencer le test'}</button> <button class="secondary" id="toCourses">Voir les modules</button></div>`;
+ $('#retry').onclick=()=>percent>=PASS_MARK?openLesson(id):startLessonTest(id);
+ $('#toCourses').onclick=()=>{$('#lesson').hidden=true;renderCourses()};
+ renderCourses();
+}
+
+function micPracticeHTML(){return `<div class="panel mic-panel"><p class="eyebrow">PRATIQUE SUR TON INSTRUMENT</p><h3>Joue avec ton piano physique</h3><p class="muted">Choisis un accord, active le microphone et joue les trois notes simultanément sur ton piano et maintiens-les pendant l'analyse. Le téléphone écoutera le son sans l'enregistrer.</p><label>Accord à jouer<select id="micChord"><option value="C">DO majeur — DO MI SOL</option><option value="Cm">DO mineur — DO MI♭ SOL</option><option value="F">FA majeur — FA LA DO</option><option value="G">SOL majeur — SOL SI RÉ</option></select></label><p id="micExpected" class="mic-expected">Notes attendues : DO, MI, SOL</p><button class="gold" id="micStart">🎙 Activer le microphone</button><p id="micStatus" aria-live="polite">Le microphone n'est pas activé.</p><div class="mic-meter"><i id="micMeter"></i></div><p id="micDetected" class="muted">Notes détectées : —</p><button class="secondary" id="micCheck" disabled>Vérifier mon accord</button><p id="micResult" aria-live="polite"></p><small class="muted">Conseil : joue les trois notes ensemble, maintiens-les environ 2 secondes et rapproche le téléphone du piano. L'analyse fonctionne mieux dans une pièce calme.</small></div>`}
+const chordNotes={C:[0,4,7],Cm:[0,3,7],F:[5,9,0],G:[7,11,2]};
+let micStream=null,micCtx=null,micAnalyser=null,micBuffer=null,micActive=false,micSeen=new Set(),micCurrent=new Set();
+function noteName(pc){return ['DO','DO♯','RÉ','MI♭','MI','FA','FA♯','SOL','LA♭','LA','SI♭','SI'][pc]}
+function setupMicPractice(){
+ const select=$('#micChord'),start=$('#micStart'),check=$('#micCheck');
+ if(!select||!start||!check)return;
+ const expected=()=>chordNotes[select.value];
+ const updateExpected=()=>{$('#micExpected').textContent='Notes attendues : '+expected().map(noteName).join(' – ');$('#micResult').textContent='';};
+ select.onchange=()=>{micSeen=new Set();micCurrent=new Set();$('#micMeter').style.width='0%';$('#micDetected').textContent='Notes reconnues : —';updateExpected()};updateExpected();
+ start.onclick=async()=>{
+  try{
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Ce navigateur ne permet pas l'accès au microphone. Ouvre l'application dans Chrome via HTTPS.");
+   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+   micCtx=new(window.AudioContext||window.webkitAudioContext)();
+   if(micCtx.state==='suspended')await micCtx.resume();
+   const source=micCtx.createMediaStreamSource(micStream);
+   micAnalyser=micCtx.createAnalyser();micAnalyser.fftSize=16384;micAnalyser.smoothingTimeConstant=.35;
+   source.connect(micAnalyser);micBuffer=new Float32Array(micAnalyser.frequencyBinCount);micSeen=new Set();micActive=true;
+   start.disabled=true;start.textContent='🎙 Microphone actif';$('#micStatus').textContent='Je t’écoute… joue '+expected().map(noteName).join(' – ')+' ensemble.';
+   check.disabled=false;check.textContent='Vérifier mon accord';
+   micListenLoop();
+  }catch(e){$('#micStatus').textContent='Accès impossible : '+(e.message||e.name)+'. Vérifie l’autorisation du microphone dans Chrome.';}
+ };
+ check.onclick=()=>{
+  if(!micActive)return;
+  const wanted=expected(),found=wanted.filter(n=>micCurrent.has(n));
+  const missing=wanted.filter(n=>!micCurrent.has(n));
+  if(!missing.length){$('#micResult').textContent='Excellent ! Les notes de '+select.options[select.selectedIndex].text.split(' — ')[0]+' ont été détectées. Exercice validé.';$('#micResult').className='good';}
+  else{$('#micResult').textContent='Pas encore validé. Notes reconnues : '+(found.length?found.map(noteName).join(', '):'aucune')+'. À retrouver : '+missing.map(noteName).join(', ')+'. Rejoue l’accord.';$('#micResult').className='bad';}
+ };
+}
+function micListenLoop(){
+ if(!micActive||!micAnalyser)return;
+ micAnalyser.getFloatFrequencyData(micBuffer);
+ let peaks=[];
+ const binHz=micCtx.sampleRate/micAnalyser.fftSize;
+ for(let i=2;i<micBuffer.length-2;i++){
+  const db=micBuffer[i];
+  if(db>-65&&db>micBuffer[i-1]&&db>=micBuffer[i+1]){
+   const freq=i*binHz;
+   if(freq>90&&freq<1400){
+    const midi=69+12*Math.log2(freq/440),nearest=Math.round(midi),cents=Math.abs(midi-nearest)*100;
+    if(cents<45)peaks.push({pc:((nearest%12)+12)%12,db});
+   }
+  }
+ }
+ const strongest=new Map();
+ peaks.sort((a,b)=>b.db-a.db).forEach(p=>{if(!strongest.has(p.pc))strongest.set(p.pc,p.db)});
+ const wanted=chordNotes[$('#micChord').value];
+ micCurrent=new Set([...strongest.keys()]);
+ wanted.forEach(pc=>{if(micCurrent.has(pc))micSeen.add(pc)});
+ const matched=wanted.filter(pc=>micCurrent.has(pc));
+ $('#micMeter').style.width=Math.round(matched.length/3*100)+'%';
+ $('#micDetected').textContent='Notes reconnues : '+(micSeen.size?[...micSeen].map(noteName).join(', '):'écoute en cours…');
+ requestAnimationFrame(micListenLoop);
+}
+function stopMicPractice(){
+ micActive=false;
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+ if(micCtx){micCtx.close().catch(()=>{});micCtx=null}
+}
+
 let ctx,master,voices=new Map(),inst='piano';
 function audio(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx}
 function hz(m){return 440*2**((m-69)/12)}
@@ -29,7 +199,7 @@ function hear(){play(60+qs[qi])}$('#listen').onclick=hear;
 function answer(n){if(chosen)return;chosen=true;let good=n===N[qs[qi]];if(good)score++;$$('[data-a]').forEach(b=>{b.disabled=true;if(b.dataset.a===n)b.classList.add('selected')});$('#feedback').textContent=good?'Bonne réponse !':'La bonne réponse était '+N[qs[qi]]+'. Réécoute-la et mémorise sa hauteur.';$('#feedback').className=good?'good':'bad';$('#next').disabled=false}
 $('#next').onclick=()=>{if(qi<4){qi++;quiz()}else{let s=score*20;scores.push(s);save();$('#qtitle').textContent='Exercice terminé';$('#qtext').textContent=`Résultat : ${score}/5 (${s} %).`;$('#answers').innerHTML='';$('#feedback').textContent=s>=70?'Bravo ! Continue à entraîner ton oreille.':'Continue à pratiquer. Tu peux recommencer autant de fois que nécessaire.';$('#feedback').className=s>=70?'good':'bad';$('#next').textContent='Recommencer';$('#next').onclick=startQuiz;renderProgress();home()}};
 function renderProgress(){let best=scores.length?Math.max(...scores):null;$('#pLessons').textContent=done.length;$('#pEx').textContent=scores.length;$('#pBest').textContent=best===null?'—':best+'%';$('#bKeys').style.width=Math.min(100,done.filter(x=>x<=3).length/3*100)+'%';$('#bEar').style.width=best===null?'0%':best+'%';$('#bHarmony').style.width=done.includes(5)?25+'%':'0%'}
-$('#reset').onclick=()=>{if(confirm('Effacer les leçons validées et les résultats ?')){done=[];scores=[];save();home();renderProgress();renderCourses()}}
+$('#reset').onclick=()=>{if(confirm('Effacer les leçons validées et les résultats ?')){done=[];scores=[];passed={};attempts={};save();home();renderProgress();renderCourses()}}
 startQuiz();home();renderProgress();
 let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});$('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else alert('Dans le menu du navigateur, choisis « Ajouter à l’écran d’accueil ».')};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
