@@ -176,7 +176,7 @@ const PR={
 let lessonPrac=JSON.parse(localStorage.mpLessonPrac||'{}');
 function pOK(id){const q=PR[id];return(!(id>=5&&id<=7)||!!micPassed[id])&&(!(q&&q.e)||!!lessonPrac[id])}
 function refreshBegin(id){const b=$('#beginTest');if(b){b.disabled=!pOK(id);if(!b.disabled)b.textContent='Passer le test de la leçon →'}}
-function practiceHTML(id){const q=PR[id];if(!q)return '';const m=!!q.e;return (q.x||'')+`<h3>${m?'Épreuve pratique obligatoire':'À pratiquer'}</h3><ol>${q.p.map(t=>'<li>'+t+'</li>').join('')}</ol>`+(m?(lessonPrac[id]?'<p class="good">✓ Épreuve pratique validée.</p>':'<p class="muted">Joue l’exercice guidé : la validation est automatique, sans bouton à presser. Sur les touches de l’écran (2 erreurs maximum) ou sur ton vrai piano grâce au micro. Elle est obligatoire pour débloquer le test.</p>')+`<button class="gold" data-gex="${q.e}">▶ Lancer l’épreuve pratique</button>`:'')}
+function practiceHTML(id){const q=PR[id];if(!q)return '';const m=!!q.e;return (q.x||'')+`<h3>${m?'Épreuve pratique obligatoire':'À pratiquer'}</h3><ol>${q.p.map(t=>'<li>'+t+'</li>').join('')}</ol>`+(m?(lessonPrac[id]?'<p class="good">✓ Épreuve pratique validée.</p>':'<p class="muted">Joue l’exercice guidé : la validation est automatique, sans bouton à presser. Elle se joue obligatoirement sur ton piano physique : le micro t’écoute, et les touches ou le son du clavier de l’écran ne comptent pas. Elle est obligatoire pour débloquer le test.</p>')+`<button class="gold" data-gex="${q.e}">▶ Lancer l’épreuve pratique</button>`:'')}
 function openLesson(id){
  if(!isUnlocked(id))return;
  let l=lessons.find(x=>x[0]===id);
@@ -184,7 +184,7 @@ function openLesson(id){
  $('#lesson').innerHTML=`<div class="lessonbody"><button class="secondary" id="back">← Retour aux modules</button><p class="eyebrow">LEÇON ${id}</p><h2>${l[2]}</h2><p class="muted">${l[3]}</p>${l[4]}${practiceHTML(id)}${id>=5&&id<=7?micPracticeHTML(id):''}<div class="tip"><b>Validation obligatoire</b><br>Obtiens au moins ${PASS_MARK}% au test. Si la leçon comporte une épreuve pratique (accord au micro et/ou exercice guidé), elle est obligatoire et se valide automatiquement pendant que tu joues.</div><button class="gold" id="beginTest" ${!pOK(id)?'disabled':''}>Passer le test de la leçon →</button>${passed[id]?'<p class="good">Cette leçon est déjà validée. La leçon suivante est débloquée.</p>':''}</div>`;
  $('#back').onclick=()=>{stopMicPractice();$('#lesson').hidden=true;renderCourses()};
  $('#beginTest').onclick=()=>startLessonTest(id);
- $$('[data-gex]').forEach(b=>b.onclick=()=>{nav('keyboard');$('#gSel').value=b.dataset.gex;gStart(id)});
+ $$('[data-gex]').forEach(b=>b.onclick=()=>{nav('keyboard');$('#gSel').value=b.dataset.gex;gStart(id);gMicStart()});
  $('#lesson').scrollIntoView({behavior:'smooth'});markPractice();if(id>=5&&id<=7)setupMicPractice(id);
 }
 function startLessonTest(id){
@@ -259,11 +259,11 @@ const EX={doigts:['Cinq doigts : DO à SOL',[60,62,64,65,67,65,64,62,60]],gamme:
 let guided=JSON.parse(localStorage.mpGuided||'{}'),G={s:[],i:0,err:0,h:true,id:'',lesson:0,mic:false};
 Object.entries(EX).forEach(([k,v])=>$('#gSel').add(new Option(v[0],k)));
 function gStart(lesson=0){gMicStop();const id=$('#gSel').value,v=EX[id];G={id,lesson,s:v[1]?v[1].slice():Array.from({length:10},()=>60+[0,2,4,5,7,9,11][Math.floor(Math.random()*7)]),i:0,err:0,h:!!v[1],mic:false};$('#gBack').hidden=!lesson;guideMark();gMsg();$('#keys').scrollIntoView({block:'center',behavior:'smooth'})}
-function gMsg(){$('#gMsg').textContent=(G.h?`Note ${G.i+1} sur ${G.s.length} : joue la touche allumée.`:`Trouve la note ${N[G.s[G.i]%12]} (${G.i+1} sur ${G.s.length}).`)+(G.mic?' Micro actif : joue sur ton piano.':'')}
+function gMsg(){$('#gMsg').textContent=(G.lesson?'Épreuve pratique : joue sur ton piano physique. ':'')+(G.h?`Note ${G.i+1} sur ${G.s.length} : joue la touche allumée.`:`Trouve la note ${N[G.s[G.i]%12]} (${G.i+1} sur ${G.s.length}).`)+(G.mic?' Micro actif.':G.lesson?' Appuie sur le bouton micro pour être écouté.':'')}
 function guideMark(){$$('#keys .key').forEach(k=>k.classList.remove('next'));if(!G.s.length||!G.h||G.i>=G.s.length)return;const ks=$$('#keys .key'),st=(+$('#octave').value+1)*12,t=G.s[G.i],k=ks[t-st]||ks.find((_,i)=>(st+i)%12===t%12);if(k)k.classList.add('next')}
-function gFinish(e,mic){const ok=mic||e<=2;guided[G.id]=Math.min(guided[G.id]??99,e);localStorage.mpGuided=JSON.stringify(guided);if(ok&&G.lesson){lessonPrac[G.lesson]=true;localStorage.mpLessonPrac=JSON.stringify(lessonPrac)}G.s=[];guideMark();markPractice();renderProgress();$('#gMsg').textContent=ok?(mic?'Exercice réussi : validé automatiquement par le micro !':`Réussi avec ${e} erreur${e>1?'s':''}.`)+(G.lesson?' Épreuve pratique validée : retourne à la leçon pour passer le test.':''):`${e} erreurs : il en faut 2 au maximum pour valider. Recommence.`}
-function guideHit(m){if(!G.s.length)return;if(m%12===G.s[G.i]%12){G.i++;if(G.i>=G.s.length){gMicStop();gFinish(G.err,false);return}guideMark();gMsg()}else{G.err++;$('#gMsg').textContent='Raté, réessaie.'}}
-let gStream=null,gCtx=null,gAn=null,gF=null,gT=null,gTimer=null,gOk=0,gLast=-1,gMin=1;
+function gFinish(e,mic){const ok=mic||(!G.lesson&&e<=2);guided[G.id]=Math.min(guided[G.id]??99,e);localStorage.mpGuided=JSON.stringify(guided);if(ok&&G.lesson){lessonPrac[G.lesson]=true;localStorage.mpLessonPrac=JSON.stringify(lessonPrac)}G.s=[];guideMark();markPractice();renderProgress();$('#gMsg').textContent=ok?(mic?'Exercice réussi : validé automatiquement par le micro !':`Réussi avec ${e} erreur${e>1?'s':''}.`)+(G.lesson?' Épreuve pratique validée : retourne à la leçon pour passer le test.':''):`${e} erreurs : il en faut 2 au maximum pour valider. Recommence.`}
+function guideHit(m){if(!G.s.length||G.lesson)return;if(m%12===G.s[G.i]%12){G.i++;if(G.i>=G.s.length){gMicStop();gFinish(G.err,false);return}guideMark();gMsg()}else{G.err++;$('#gMsg').textContent='Raté, réessaie.'}}
+let gMuteUntil=0,gStream=null,gCtx=null,gAn=null,gF=null,gT=null,gTimer=null,gOk=0,gLast=-1,gMin=1;
 async function gMicStart(){
  if(!G.s.length)gStart(G.lesson);gMicStop();
  try{gStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false})}catch(e){$('#gMsg').textContent='Micro indisponible : '+(e.message||e.name)+'. Autorise-le dans le navigateur ou joue sur les touches de l’écran.';return}
@@ -271,7 +271,7 @@ async function gMicStart(){
  gF=new Float32Array(gAn.frequencyBinCount);gT=new Float32Array(gAn.fftSize);G.mic=true;gOk=0;gLast=-1;gMin=1;gMsg();gTimer=setInterval(gTick,70)}
 function gMicStop(){if(gTimer){clearInterval(gTimer);gTimer=null}if(gStream){gStream.getTracks().forEach(t=>t.stop());gStream=null}if(gCtx){gCtx.close().catch(()=>{});gCtx=null}gAn=null;G.mic=false}
 function gTick(){
- if(!G.s.length||!gAn)return;
+ if(!G.s.length||!gAn||Date.now()<gMuteUntil)return;
  gAn.getFloatTimeDomainData(gT);let r=0;for(let i=0;i<gT.length;i++)r+=gT[i]*gT[i];r=Math.sqrt(r/gT.length);
  gAn.getFloatFrequencyData(gF);const bh=gCtx.sampleRate/gAn.fftSize,c=Array(12).fill(0);let tot=0;
  for(let i=Math.ceil(90/bh),n=Math.min(gF.length,1800/bh);i<n;i++){const p=10**(gF[i]/10),pc=((Math.round(12*Math.log2(i*bh/440))+9)%12+12)%12;c[pc]+=p;tot+=p}
@@ -279,9 +279,9 @@ function gTick(){
  if(gOk>=3&&(t!==gLast||r>gMin*1.5+.004)){gLast=t;gOk=0;gMin=r;G.i++;if(G.i>=G.s.length){gMicStop();gFinish(G.err,true);return}guideMark();gMsg()}
 }
 $('#gStart').onclick=()=>gStart(G.lesson&&G.id===$('#gSel').value?G.lesson:0);$('#gMic').onclick=gMicStart;$('#gBack').onclick=()=>{gMicStop();nav('courses');openLesson(G.lesson)};
-$('#gHear').onclick=async()=>{const v=EX[$('#gSel').value];if(!v[1])return;for(const n of v[1]){play(n);await new Promise(r=>setTimeout(r,420));stop(n)}};
+$('#gHear').onclick=async()=>{const v=EX[$('#gSel').value];if(!v[1])return;gMuteUntil=Date.now()+v[1].length*420+900;for(const n of v[1]){play(n);await new Promise(r=>setTimeout(r,420));stop(n)}};
 $('#gSel').onchange=()=>{gMicStop();G.s=[];G.lesson=0;$('#gBack').hidden=true;guideMark();$('#gMsg').textContent='Appuie sur Démarrer.'};
-function makeKeys(){let start=(+$('#octave').value+1)*12,el=$('#keys');el.innerHTML='';for(let m=start;m<start+36;m++){let name=N[m%12],black=name.includes('♯'),k=document.createElement('button');k.className='key '+(black?'black':'white');k.innerHTML=$('#names').checked?name:'';k.setAttribute('aria-label',name);let down=e=>{e.preventDefault();if(k.classList.contains('active'))return;k.classList.add('active');play(m);guideHit(m);$('#playing').textContent='Note jouée : '+name};let up=e=>{e.preventDefault();k.classList.remove('active');stop(m)};k.onpointerdown=down;k.onpointerup=up;k.onpointerleave=e=>{if(e.buttons)up(e)};k.onpointercancel=up;el.append(k)}guideMark()}
+function makeKeys(){let start=(+$('#octave').value+1)*12,el=$('#keys');el.innerHTML='';for(let m=start;m<start+36;m++){let name=N[m%12],black=name.includes('♯'),k=document.createElement('button');k.className='key '+(black?'black':'white');k.innerHTML=$('#names').checked?name:'';k.setAttribute('aria-label',name);let down=e=>{e.preventDefault();if(k.classList.contains('active'))return;k.classList.add('active');if(!(G.lesson&&G.s.length))play(m);guideHit(m);$('#playing').textContent='Note jouée : '+name};let up=e=>{e.preventDefault();k.classList.remove('active');stop(m)};k.onpointerdown=down;k.onpointerup=up;k.onpointerleave=e=>{if(e.buttons)up(e)};k.onpointercancel=up;el.append(k)}guideMark()}
 $('#instrument').onchange=e=>inst=e.target.value;$('#octave').onchange=makeKeys;$('#names').onchange=makeKeys;$('#volume').oninput=e=>{if(master)master.gain.value=e.target.value/100};makeKeys();
 $('#scale').onclick=async()=>{let s=(+$('#octave').value+1)*12;for(let n of [0,2,4,5,7,9,11,12]){play(s+n);await new Promise(r=>setTimeout(r,330));stop(s+n)}};
 const chordCatalog=[['DO majeur','C',[60,64,67]],['DO mineur','Cm',[60,63,67]],['FA majeur','F',[65,69,72]],['SOL majeur','G',[67,71,74]],['LA mineur','Am',[69,72,76]],['RÉ mineur','Dm',[62,65,69]]];
